@@ -3,1891 +3,1388 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>졸업까지 D-Day!</title>
-  <meta name="theme-color" content="#FFF8EE" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="졸업D-Day" />
+  <title>24H 텔레그램 단톡방 (Firebase 실시간 단일 HTML)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    @import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gaegu:wght@400;700&family=Jua&family=JetBrains+Mono:wght@400;600&display=swap');
+
     :root {
-      --bg: #FFF8EE;
-      --card: #FFFFFF;
-      --border: #F0DEC8;
-      --text: #3F3026;
-      --sub: #7E6655;
-      --accent: #FF7F50;
-      --accent-dark: #E56338;
-      --amber: #FFB703;
-      --green: #6E9B7B;
-      --bar-bg: #F2E4D4;
+      --bg-app: #c7dfbf;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f3f6f8;
+      --bg-input: #f0f3f6;
+      --text-main: #18222d;
+      --border-color: rgba(24, 34, 45, 0.08);
+      --bubble-me-bg: #effdde;
+      --bubble-me-text: #182218;
+      --bubble-other-bg: #ffffff;
+      --bubble-other-text: #18222d;
+      --accent: #3390ec;
+      --accent-soft: rgba(51, 144, 236, 0.14);
+      --unread-color: #3a9c5d;
+      --sys-bg: rgba(40, 74, 52, 0.30);
+      --sys-text: #ffffff;
+      --chat-pattern: radial-gradient(circle at 16% 18%, rgba(255,255,255,0.30), transparent 42%), radial-gradient(circle at 84% 78%, rgba(96,158,128,0.28), transparent 46%), linear-gradient(135deg, #dcead0 0%, #9bc3b2 52%, #bdd9be 100%);
+      --app-font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      --msg-size: 14px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
+    [data-theme="telegram"] {
+      --bg-app: #c7dfbf; --bg-header: rgba(255,255,255,0.95); --bg-surface: #ffffff; --bg-surface-2: #f3f6f8; --bg-input: #f0f3f6;
+      --text-main: #18222d; --border-color: rgba(24,34,45,0.08); --bubble-me-bg: #effdde; --bubble-me-text: #182218;
+      --bubble-other-bg: #ffffff; --bubble-other-text: #18222d; --accent: #3390ec; --accent-soft: rgba(51,144,236,0.14);
+      --unread-color: #3a9c5d; --sys-bg: rgba(40,74,52,0.30); --sys-text: #ffffff;
+      --chat-pattern: radial-gradient(circle at 16% 18%, rgba(255,255,255,0.30), transparent 42%), linear-gradient(135deg, #dcead0 0%, #9bc3b2 52%, #bdd9be 100%);
+    }
+    [data-theme="tgsky"] {
+      --bg-app: #d6e6f5; --bg-header: rgba(255,255,255,0.95); --bg-surface: #ffffff; --bg-surface-2: #f2f6fa; --bg-input: #edf2f7;
+      --text-main: #17212b; --border-color: rgba(23,33,43,0.09); --bubble-me-bg: #e3f2fd; --bubble-me-text: #132235;
+      --bubble-other-bg: #ffffff; --bubble-other-text: #17212b; --accent: #2481cc; --accent-soft: rgba(36,129,204,0.14);
+      --unread-color: #2481cc; --sys-bg: rgba(36,72,108,0.28); --sys-text: #ffffff;
+      --chat-pattern: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.35), transparent 45%), linear-gradient(135deg, #e1eef9 0%, #b9d4ec 55%, #d2e4f4 100%);
+    }
+    [data-theme="midnight"] {
+      --bg-app: #0e1621; --bg-header: rgba(23,33,43,0.96); --bg-surface: #17212b; --bg-surface-2: #1f2c3a; --bg-input: #0e1621;
+      --text-main: #f5f5f5; --border-color: rgba(255,255,255,0.08); --bubble-me-bg: #2b5278; --bubble-me-text: #f5f8fc;
+      --bubble-other-bg: #182533; --bubble-other-text: #e9eef3; --accent: #5288c1; --accent-soft: rgba(82,136,193,0.22);
+      --unread-color: #6ab3f3; --sys-bg: rgba(24,37,51,0.75); --sys-text: #cbd5e1;
+      --chat-pattern: linear-gradient(160deg, #0e1621 0%, #111b27 100%);
+    }
+    [data-theme="insta"] {
+      --bg-app: #f8f5ff; --bg-header: rgba(255,255,255,0.94); --bg-surface: #ffffff; --bg-surface-2: #f5f0ff; --bg-input: #f3effa;
+      --text-main: #1c1b22; --border-color: rgba(124,58,237,0.12); --bubble-me-bg: linear-gradient(135deg,#833ab4 0%,#fd1d1d 55%,#fcb045 100%); --bubble-me-text: #ffffff;
+      --bubble-other-bg: #efeaf8; --bubble-other-text: #1c1b22; --accent: #c026d3; --accent-soft: rgba(192,38,211,0.12);
+      --unread-color: #e11d48; --sys-bg: rgba(131,58,180,0.14); --sys-text: #5b21b6;
+      --chat-pattern: radial-gradient(circle at 80% 10%, rgba(253,29,29,0.07), transparent 42%);
+    }
+    [data-theme="lavender"] {
+      --bg-app: #ede9fe; --bg-header: rgba(245,243,255,0.94); --bg-surface: #ffffff; --bg-surface-2: #f5f3ff; --bg-input: #ede9fe;
+      --text-main: #2e1065; --border-color: rgba(109,40,217,0.12); --bubble-me-bg: linear-gradient(135deg,#7c3aed 0%,#a855f7 100%); --bubble-me-text: #ffffff;
+      --bubble-other-bg: #ffffff; --bubble-other-text: #2e1065; --accent: #7c3aed; --accent-soft: rgba(124,58,237,0.12);
+      --unread-color: #7c3aed; --sys-bg: rgba(109,40,217,0.14); --sys-text: #4c1d95;
+      --chat-pattern: radial-gradient(circle at 15% 25%, rgba(168,85,247,0.14), transparent 45%);
+    }
+    [data-theme="peach"] {
+      --bg-app: #ffedd5; --bg-header: rgba(255,247,237,0.94); --bg-surface: #ffffff; --bg-surface-2: #fff7ed; --bg-input: #ffedd5;
+      --text-main: #431407; --border-color: rgba(234,88,12,0.12); --bubble-me-bg: linear-gradient(135deg,#f97316 0%,#fb7185 100%); --bubble-me-text: #ffffff;
+      --bubble-other-bg: #ffffff; --bubble-other-text: #431407; --accent: #ea580c; --accent-soft: rgba(234,88,12,0.12);
+      --unread-color: #e11d48; --sys-bg: rgba(154,52,18,0.14); --sys-text: #7c2d12;
+      --chat-pattern: radial-gradient(circle at 80% 20%, rgba(251,113,133,0.15), transparent 45%);
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 14px 12px 26px;
-      transition: background 0.6s ease, color 0.4s ease;
-    }
+    [data-font="sans"] { --app-font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+    [data-font="round"] { --app-font: 'Jua', 'Pretendard', sans-serif; }
+    [data-font="serif"] { --app-font: 'Gowun Batang', Georgia, serif; }
+    [data-font="hand"] { --app-font: 'Gaegu', 'Pretendard', cursive; }
+    [data-font="mono"] { --app-font: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
 
-    body.theme-dawn { --bg: #F3EEF9; --border: #D9CEE8; }
-    body.theme-day { --bg: #FFF8EE; --border: #F0DEC8; }
-    body.theme-evening { --bg: #FCEEE6; --border: #EBCDBB; }
-    body.theme-night { --bg: #1E2438; --border: #364161; --text: #F2F4FB; --sub: #B7C0DA; --card: #272F47; --bar-bg: #394362; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; font-family: var(--app-font); color: var(--text-main); background: var(--bg-app); overflow: hidden; }
+    .chat-bg { background-color: var(--bg-app); background-image: var(--chat-pattern); }
+    .bubble-me { background: var(--bubble-me-bg); color: var(--bubble-me-text); font-size: var(--msg-size); }
+    .bubble-other { background: var(--bubble-other-bg); color: var(--bubble-other-text); font-size: var(--msg-size); }
+    .surface { background: var(--bg-surface); color: var(--text-main); border-color: var(--border-color); }
+    .surface-2 { background: var(--bg-surface-2); color: var(--text-main); border-color: var(--border-color); }
+    .header-bg { background: var(--bg-header); backdrop-filter: blur(12px); border-color: var(--border-color); }
 
-    .app {
-      width: 100%;
-      max-width: 540px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .spoiler { background: rgba(100,116,139,0.45); color: transparent !important; border-radius: 6px; padding: 0 4px; cursor: pointer; filter: blur(5px); transition: all 0.2s; user-select: none; }
+    .spoiler.revealed { background: rgba(100,116,139,0.14); color: inherit !important; filter: none; user-select: text; }
 
-    .header {
-      padding: 2px 4px 0;
-    }
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .school-name {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--sub);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .badges {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-    .mini-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .grade-badge {
-      background: var(--green);
-      color: #fff;
-    }
-    .time-badge {
-      background: rgba(255, 183, 3, 0.2);
-      color: var(--text);
-      border: 1px solid rgba(255, 183, 3, 0.45);
-      font-variant-numeric: tabular-nums;
-    }
-    .header-main {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 2px;
-    }
-    .dday {
-      font-size: 34px;
-      font-weight: 800;
-      color: var(--accent);
-      letter-spacing: -0.5px;
-      line-height: 1.1;
-    }
-    .percent-pill {
-      background: var(--amber);
-      color: #fff;
-      font-size: 17px;
-      font-weight: 800;
-      padding: 6px 14px;
-      border-radius: 12px;
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
-      font-variant-numeric: tabular-nums;
-    }
+    .highlight-flash { animation: msgFlash 1.4s ease; }
+    @keyframes msgFlash { 0%,100%{transform:scale(1);} 30%{transform:scale(1.02);box-shadow:0 0 0 4px var(--accent-soft);} }
 
-    /* Stage */
-    .stage-wrap {
-      background: var(--border);
-      padding: 3px;
-      border-radius: 20px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
-      transition: background 0.5s ease;
-    }
-    canvas#scene {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 520 / 310;
-      border-radius: 17px;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
+    .typing-dot { width:6px; height:6px; border-radius:9999px; background:currentColor; animation:typingBounce 1.2s infinite ease-in-out both; }
+    .typing-dot:nth-child(1){animation-delay:-0.28s;} .typing-dot:nth-child(2){animation-delay:-0.14s;}
+    @keyframes typingBounce { 0%,80%,100%{transform:scale(0.5);opacity:0.4;} 40%{transform:scale(1);opacity:1;} }
 
-    /* Time preview pills */
-    .time-pills {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .tpill {
-      border: 1.5px solid var(--border);
-      background: var(--card);
-      color: var(--sub);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tpill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    /* Progress Card */
-    .card {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 20px;
-      padding: 15px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-      transition: background 0.5s ease, border-color 0.5s ease;
-    }
-
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 11px;
-    }
-    .mode-btn {
-      border: none;
-      border-radius: 11px;
-      padding: 9px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      background: var(--bar-bg);
-      color: var(--sub);
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-    .mode-btn:active { transform: scale(0.97); }
-    .mode-btn.active-year { background: var(--amber); color: #fff; }
-    .mode-btn.active-full { background: var(--green); color: #fff; }
-
-    .milestone-msg {
-      text-align: center;
-      font-size: 13.5px;
-      font-weight: 700;
-      margin-bottom: 9px;
-      color: var(--text);
-    }
-
-    .bar-track {
-      position: relative;
-      height: 28px;
-      background: var(--bar-bg);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--amber);
-      border-radius: 999px;
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
-      position: relative;
-    }
-    .bar-fill::after {
-      content: "";
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      top: 5px;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.45);
-    }
-    .bar-label {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: #2B2118;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
-    }
-
-    .date-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
-      font-size: 11px;
-      color: var(--sub);
-      gap: 6px;
-    }
-    .date-row .today {
-      font-weight: 700;
-      color: var(--text);
-    }
-    .detail-text {
-      text-align: center;
-      margin-top: 7px;
-      font-size: 12px;
-      color: var(--sub);
-    }
-
-    /* Action Buttons */
-    .actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .btn {
-      border: none;
-      border-radius: 13px;
-      padding: 11px 6px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.1s ease, filter 0.15s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-    .btn:active { transform: scale(0.96); }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-dark); }
-    .btn-soft { background: #FFE8C2; color: #4A3525; }
-    .btn-sky { background: #DCEEFF; color: #2C3E50; }
-    .btn-sky.active { background: #FFD6D6; color: #7B241C; }
-
-    .sub-actions {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-    }
-    .link-btn {
-      background: transparent;
-      border: 1.5px dashed var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--sub);
-      cursor: pointer;
-    }
-    .link-btn:active { transform: scale(0.97); }
-
-    .tip {
-      text-align: center;
-      font-size: 11px;
-      color: var(--sub);
-      line-height: 1.45;
-      opacity: 0.9;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 18, 28, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 400px;
-      background: #FFF8EE;
-      color: #4A3525;
-      border: 2px solid #F0DEC8;
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
-      max-height: 90dvh;
-      overflow-y: auto;
-    }
-    .modal h2 {
-      font-size: 18px;
-      text-align: center;
-      margin-bottom: 14px;
-    }
-    .field { margin-bottom: 12px; }
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-    .field input[type="text"],
-    .field input[type="date"],
-    .field select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1.5px solid #DECBB5;
-      background: #fff;
-      font-size: 14px;
-      color: #4A3525;
-      outline: none;
-    }
-    .inline-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grade-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grade-pill {
-      border: 1.5px solid #DECBB5;
-      background: #fff;
-      border-radius: 10px;
-      padding: 9px 6px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: #7E6655;
-      cursor: pointer;
-    }
-    .grade-pill.selected {
-      background: #6E9B7B;
-      border-color: #6E9B7B;
-      color: #fff;
-    }
-    .modal-note {
-      font-size: 11px;
-      color: #7E6655;
-      background: #FFF2DF;
-      border-radius: 10px;
-      padding: 8px 10px;
-      line-height: 1.45;
-      margin-bottom: 12px;
-    }
-    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .modal-error {
-      color: #D64545;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      margin-bottom: 10px;
-      min-height: 16px;
-    }
-    .guide-list {
-      font-size: 12.5px;
-      line-height: 1.6;
-      background: #fff;
-      border-radius: 14px;
-      padding: 12px 14px;
-      border: 1.5px solid #F0DEC8;
-      margin-bottom: 12px;
-    }
-    .guide-list ol { padding-left: 18px; margin-top: 6px; }
-    .guide-list li { margin-bottom: 6px; }
-
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(45, 35, 28, 0.92);
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 80;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .msg-scroll::-webkit-scrollbar{width:6px;} .msg-scroll::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.16);border-radius:999px;}
+    .unread-badge { color: var(--unread-color); font-weight: 700; }
+    .search-hit { background: #fde047; color: #111827; padding: 0 2px; border-radius: 3px; }
+    .msg-actions { opacity: 0; transition: opacity 0.15s; }
+    .msg-row:hover .msg-actions, .msg-row.actions-open .msg-actions { opacity: 1; }
   </style>
 </head>
-<body class="theme-day">
-  <div class="app">
-    <header class="header">
-      <div class="header-top">
-        <span class="school-name" id="schoolLabel">🎓 우리 고등학교 졸업 카운트다운</span>
-        <div class="badges">
-          <span class="mini-badge time-badge" id="kstBadge">KST 11:52 · 낮</span>
-          <span class="mini-badge grade-badge" id="gradeBadge">3학년</span>
+<body>
+  <!-- 1. Firebase Setup Screen (shown only if databaseURL is not configured yet) -->
+  <div id="setupScreen" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 overflow-y-auto" style="background: linear-gradient(135deg, #0e1621 0%, #1d4e68 100%);">
+    <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl text-slate-900 space-y-4 my-auto">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0 shadow" style="background: #f59e0b;">
+          <i data-lucide="flame" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold">Firebase 무료 DB 연결 (최초 1회)</h1>
+          <p class="text-xs text-slate-500">서버 설치 없이 HTML 파일 하나로 친구와 실시간 채팅합니다.</p>
         </div>
       </div>
-      <div class="header-main">
-        <div class="dday" id="ddayLabel">D-50</div>
-        <div class="percent-pill" id="percentPill">85.29%</div>
-      </div>
-    </header>
 
-    <div class="stage-wrap">
-      <canvas id="scene" width="520" height="310" aria-label="학교 운동장과 농구장을 배경으로 남학생과 여학생이 걸어가는 졸업 카운트다운"></canvas>
-    </div>
+      <ol class="text-xs text-slate-600 space-y-1.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 list-decimal list-inside">
+        <li><a href="https://console.firebase.google.com" target="_blank" rel="noopener" class="text-sky-600 font-bold underline">Firebase Console</a> 접속 → 프로젝트 추가(무료)</li>
+        <li>왼쪽 메뉴 <strong>빌드 → Realtime Database → 데이터베이스 만들기</strong> (테스트 모드로 시작)</li>
+        <li>화면에 보이는 <code>https://...firebaseio.com</code> 또는 <code>...firebasedatabase.app</code> 주소를 복사해 아래에 붙여넣기</li>
+      </ol>
 
-    <div class="time-pills" id="timePills">
-      <button type="button" class="tpill active" data-time="auto">🇰🇷 자동(한국시간)</button>
-      <button type="button" class="tpill" data-time="dawn">🌅 새벽</button>
-      <button type="button" class="tpill" data-time="day">☀️ 아침·낮</button>
-      <button type="button" class="tpill" data-time="evening">🌇 저녁</button>
-      <button type="button" class="tpill" data-time="night">🌙 밤</button>
-    </div>
-
-    <section class="card">
-      <div class="mode-switch">
-        <button class="mode-btn active-year" id="modeYearBtn" type="button">📅 올해 기준 (3/2 개학)</button>
-        <button class="mode-btn" id="modeFullBtn" type="button">🏫 3년 전체 기준</button>
-      </div>
-      <div class="milestone-msg" id="milestoneMsg">거의 다 왔어요! 학사모가 보이기 시작해요 🎓</div>
-      <div class="bar-track">
-        <div class="bar-fill" id="barFill"></div>
-        <div class="bar-label" id="barLabel">85.29%</div>
-      </div>
-      <div class="date-row">
-        <span id="startDateLabel">개학(0%): 2026.03.02</span>
-        <span class="today" id="todayLabel">오늘: 2026.12.17</span>
-        <span id="gradDateLabel">졸업(100%): 2027.02.05</span>
-      </div>
-      <div class="detail-text" id="detailText">전체 340일 중 290일 경과 · 졸업까지 50일 남았어요</div>
-    </section>
-
-    <div class="actions">
-      <button class="btn btn-primary" id="openSettingsBtn" type="button">⚙ 학년·졸업 설정</button>
-      <button class="btn btn-soft" id="cheerBtn" type="button">✨ 응원하기</button>
-      <button class="btn btn-sky" id="partyBtn" type="button">🎉 졸업 미리보기</button>
-    </div>
-
-    <div class="sub-actions">
-      <button class="link-btn" id="soundBtn" type="button">🔇 효과음 꺼짐</button>
-      <button class="link-btn" id="guideBtn" type="button">📱 폰 앱으로 추가하기</button>
-    </div>
-
-    <p class="tip" id="tipText">공통 개학일(3월 2일) 자동 저장 · 학생들을 탭하면 점프하고 말해요!</p>
-  </div>
-
-  <!-- 설정 모달 -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-      <h2 id="settingsTitle">내 학교 졸업 설정</h2>
-      <div class="field">
-        <label for="schoolInput">학교 이름</label>
-        <input id="schoolInput" type="text" placeholder="예: 구미고등학교" maxlength="20" />
-      </div>
-      <div class="field">
-        <label>현재 학년</label>
-        <div class="grade-pills" id="gradePills">
-          <button type="button" class="grade-pill" data-grade="1">1학년</button>
-          <button type="button" class="grade-pill" data-grade="2">2학년</button>
-          <button type="button" class="grade-pill" data-grade="3">3학년</button>
+      <form id="setupForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Realtime Database URL</label>
+          <input id="setupDbUrl" type="url" required placeholder="https://내프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
-      </div>
-      <div class="field">
-        <label>공통 개학일 (기본 3월 2일)</label>
-        <div class="inline-2">
-          <select id="startMonthSelect"></select>
-          <select id="startDaySelect"></select>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">친구 초대 코드</label>
+            <input id="setupInviteKey" type="text" value="myfriends2026" placeholder="예: myfriends2026" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">관리자 키</label>
+            <input id="setupAdminKey" type="text" value="admin2026" placeholder="예: admin2026" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
         </div>
-      </div>
-      <div class="field">
-        <label for="gradDateInput">졸업식 날짜 (100%)</label>
-        <input id="gradDateInput" type="date" />
-      </div>
-      <div class="modal-note">
-        학년을 바꾸면 졸업 연도가 자동으로 맞춰져요.<br />
-        공통 개학일(기본 3월 2일)부터 지난 날짜만큼 퍼센트가 바로 채워집니다!
-      </div>
-      <div class="modal-error" id="modalError"></div>
-      <div class="modal-btns">
-        <button class="btn btn-primary" id="saveSettingsBtn" type="button">저장하기</button>
-        <button class="btn btn-soft" id="cancelSettingsBtn" type="button">취소</button>
-      </div>
+        <p id="setupError" class="text-xs text-rose-600 font-semibold hidden"></p>
+        <button type="submit" class="w-full py-3 rounded-xl text-sm font-bold text-white shadow-md" style="background: #3390ec;">연결하고 단톡방 시작하기</button>
+      </form>
+      <p class="text-[11px] text-slate-400 text-center">Tip: 파일 안의 <code>DEFAULT_FIREBASE_DB_URL</code>에 미리 적어두면 친구에게 파일만 보내도 바로 열립니다.</p>
     </div>
   </div>
 
-  <!-- 홈 화면 추가 안내 모달 -->
-  <div class="modal-backdrop" id="guideModal">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-      <h2 id="guideTitle">📱 핸드폰 앱처럼 쓰기</h2>
-      <div class="guide-list">
-        <strong>아이폰 (Safari)</strong>
-        <ol>
-          <li>배포된 링크를 사파리(Safari)로 열기</li>
-          <li>아래 가운데 <strong>공유 버튼(□↑)</strong> 누르기</li>
-          <li><strong>홈 화면에 추가</strong> 선택 후 완료!</li>
-        </ol>
+  <!-- 2. Invite Gate -->
+  <div id="inviteGateScreen" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4" style="background: linear-gradient(135deg, #0e1621 0%, #1d4e68 100%);">
+    <div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl text-slate-900 space-y-4 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-white shadow-lg" style="background: #3390ec;">
+        <i data-lucide="lock" class="w-7 h-7"></i>
       </div>
-      <div class="guide-list">
-        <strong>갤럭시 / 안드로이드 (Chrome)</strong>
-        <ol>
-          <li>배포된 링크를 크롬(Chrome)으로 열기</li>
-          <li>오른쪽 위 <strong>점 3개(⋮)</strong> 메뉴 누르기</li>
-          <li><strong>홈 화면에 추가</strong> 또는 <strong>앱 설치</strong> 선택!</li>
-        </ol>
+      <div>
+        <h1 class="text-lg font-bold">초대 링크 전용 채팅방</h1>
+        <p class="text-xs text-slate-500 mt-1">방장에게 받은 초대 비밀 코드를 입력해 주세요.</p>
       </div>
-      <button class="btn btn-primary" id="closeGuideBtn" type="button" style="width:100%;">확인</button>
+      <form id="inviteGateForm" class="space-y-2.5">
+        <input id="inviteCodeInput" type="text" required placeholder="초대 비밀 코드" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        <p id="inviteGateError" class="text-xs text-rose-600 font-medium hidden"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold text-white" style="background: #3390ec;">입장 확인</button>
+      </form>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- 3. Auth Overlay -->
+  <div id="authScreen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: linear-gradient(135deg, #17212b 0%, #2481cc 52%, #1d4e68 100%);">
+    <div class="w-full max-w-md rounded-3xl bg-white/95 backdrop-blur-xl shadow-2xl border border-white/30 overflow-hidden text-slate-900">
+      <div class="px-6 pt-7 pb-4 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-white shadow-lg mb-3" style="background: linear-gradient(135deg, #3390ec 0%, #1c7ed6 100%);">
+          <i data-lucide="send" class="w-7 h-7"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">24H 프라이빗 단톡방</h1>
+        <p class="text-xs text-slate-500 mt-1">Firebase 실시간 · 서버 없음 · 24시간 자동 초기화</p>
+      </div>
+      <div class="px-6">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100">
+          <button id="tabLogin" type="button" class="py-2 rounded-xl text-sm font-semibold bg-white text-slate-900 shadow-sm">로그인</button>
+          <button id="tabSignup" type="button" class="py-2 rounded-xl text-sm font-semibold text-slate-500">회원가입</button>
+        </div>
+      </div>
+      <form id="loginForm" class="px-6 pt-4 pb-6 space-y-3">
+        <input id="loginId" type="text" required placeholder="아이디" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        <input id="loginPw" type="password" required placeholder="비밀번호" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        <p id="loginError" class="text-xs text-rose-600 font-medium hidden"></p>
+        <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white shadow-md" style="background: #3390ec;">로그인</button>
+        <button id="btnResetFirebaseUrl" type="button" class="w-full text-[11px] text-slate-400 hover:text-sky-600 pt-1">Firebase DB 주소 다시 설정하기</button>
+      </form>
+      <form id="signupForm" class="px-6 pt-4 pb-6 space-y-3 hidden">
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="signupId" type="text" required placeholder="아이디 (영문/숫자)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none" />
+          <input id="signupName" type="text" required placeholder="닉네임" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none" />
+        </div>
+        <input id="signupPw" type="password" required placeholder="비밀번호 (4자 이상)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">프로필 이모지</label>
+          <div id="emojiAvatarPicker" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">프로필 배경색</label>
+          <div id="colorAvatarPicker" class="flex flex-wrap gap-2"></div>
+        </div>
+        <p id="signupError" class="text-xs text-rose-600 font-medium hidden"></p>
+        <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white shadow-md" style="background: #3390ec;">가입하고 시작하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Main App Shell -->
+  <div id="appShell" class="hidden h-full w-full flex chat-bg relative">
+    <!-- Left Sidebar -->
+    <aside id="roomSidebar" class="fixed md:static inset-y-0 left-0 z-30 w-72 surface border-r flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 shadow-xl md:shadow-none">
+      <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="sidebarUserAvatar" class="w-10 h-10 rounded-full flex items-center justify-center text-lg shrink-0 shadow-sm"></div>
+          <div class="min-w-0">
+            <div id="sidebarUserName" class="text-sm font-bold truncate">나</div>
+            <div id="sidebarUserHandle" class="text-[11px] opacity-65 truncate">@user</div>
+          </div>
+        </div>
+        <button id="btnCloseRoomSidebar" type="button" class="md:hidden p-1.5 rounded-lg hover:bg-black/5"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="mx-3 mt-3 p-3 rounded-2xl surface-2 border" style="border-color: var(--border-color);">
+        <div class="flex items-center justify-between text-xs font-semibold mb-1">
+          <span class="flex items-center gap-1.5"><i data-lucide="timer" class="w-3.5 h-3.5"></i>24시간 자동 초기화</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 font-bold">LIVE</span>
+        </div>
+        <div id="sidebarCountdown" class="text-lg font-bold tracking-wider tabular-nums">23:59:59</div>
+        <div class="w-full h-1.5 rounded-full bg-black/10 mt-2 overflow-hidden">
+          <div id="sidebarCountdownBar" class="h-full rounded-full transition-all duration-500" style="width: 100%; background: var(--accent);"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 px-3 mt-3">
+        <button id="btnOpenCreateRoom" type="button" class="py-2 px-2 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1 shadow-sm" style="background: var(--accent);">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>단톡방 만들기
+        </button>
+        <button id="btnOpenJoinCode" type="button" class="py-2 px-2 rounded-xl text-xs font-bold surface-2 border flex items-center justify-center gap-1 hover:opacity-90">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>코드로 입장
+        </button>
+      </div>
+
+      <div class="px-3 pt-4 pb-1.5 flex items-center justify-between">
+        <span class="text-[11px] font-bold opacity-60 uppercase tracking-wider">채팅방</span>
+        <span id="roomTotalBadge" class="text-[10px] opacity-60 font-semibold">0개</span>
+      </div>
+      <div id="roomsListContainer" class="flex-1 overflow-y-auto px-2 space-y-1"></div>
+
+      <div class="p-3 border-t space-y-1.5" style="border-color: var(--border-color);">
+        <button id="btnCopyShareLink" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5" style="background: var(--accent);">
+          <i data-lucide="link" class="w-3.5 h-3.5"></i>친구 초대 정보 복사
+        </button>
+        <button id="btnOpenAdmin" type="button" class="w-full py-2 px-3 rounded-xl surface-2 border text-xs font-semibold flex items-center justify-between hover:opacity-90">
+          <span class="flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4"></i>관리자 대시보드</span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-50"></i>
+        </button>
+        <button id="btnOpenThemeSidebar" type="button" class="w-full py-2 px-3 rounded-xl surface-2 border text-xs font-semibold flex items-center justify-between hover:opacity-90">
+          <span class="flex items-center gap-2"><i data-lucide="palette" class="w-4 h-4"></i>테마 · 글씨체 꾸미기</span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-50"></i>
+        </button>
+        <button id="btnLogout" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 flex items-center gap-2">
+          <i data-lucide="log-out" class="w-4 h-4"></i>로그아웃
+        </button>
+      </div>
+    </aside>
+
+    <div id="mobileBackdrop" class="fixed inset-0 bg-black/40 z-20 hidden md:hidden"></div>
+
+    <!-- Center Chat Area -->
+    <main class="flex-1 flex flex-col min-w-0 h-full relative">
+      <header class="header-bg border-b px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 z-10">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="btnToggleRoomSidebar" type="button" class="md:hidden p-2 rounded-xl hover:bg-black/5 shrink-0"><i data-lucide="menu" class="w-5 h-5"></i></button>
+          <div id="headerRoomIcon" class="w-9 h-9 rounded-full flex items-center justify-center text-base text-white shrink-0 shadow-sm" style="background: var(--accent);">🔖</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h2 id="headerRoomTitle" class="text-sm sm:text-base font-bold truncate">저장한 메시지</h2>
+              <span id="headerMemberCount" class="text-xs font-semibold opacity-60 shrink-0"></span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] opacity-70">
+              <span id="headerCountdown" class="tabular-nums flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i>23:59:59</span>
+              <span class="hidden sm:inline">·</span>
+              <span id="headerStatusText" class="hidden sm:inline truncate">Firebase 실시간</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btnToggleSearch" type="button" class="p-2 rounded-xl hover:bg-black/5" title="검색"><i data-lucide="search" class="w-4 h-4"></i></button>
+          <button id="btnOpenPoll" type="button" class="p-2 rounded-xl hover:bg-black/5" title="투표"><i data-lucide="bar-chart-3" class="w-4 h-4"></i></button>
+          <button id="btnOpenTheme" type="button" class="p-2 rounded-xl hover:bg-black/5" title="테마·글씨체"><i data-lucide="palette" class="w-4 h-4"></i></button>
+          <button id="btnToggleMembers" type="button" class="p-2 rounded-xl hover:bg-black/5" title="멤버·관리"><i data-lucide="users" class="w-4 h-4"></i></button>
+        </div>
+      </header>
+
+      <div id="searchBar" class="hidden surface border-b px-3 py-2 flex items-center gap-2 z-10">
+        <i data-lucide="search" class="w-4 h-4 opacity-50 shrink-0"></i>
+        <input id="searchInput" type="text" placeholder="메시지 내용, 닉네임 검색..." class="flex-1 bg-transparent text-sm focus:outline-none min-w-0" />
+        <span id="searchCount" class="text-[11px] opacity-65 shrink-0 tabular-nums">0/0</span>
+        <button id="btnSearchPrev" type="button" class="p-1 rounded-lg hover:bg-black/10"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+        <button id="btnSearchNext" type="button" class="p-1 rounded-lg hover:bg-black/10"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+        <button id="btnCloseSearch" type="button" class="p-1 rounded-lg hover:bg-black/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div id="pinnedBar" class="hidden surface border-b px-3 sm:px-4 py-2 flex items-center gap-2.5 cursor-pointer z-10">
+        <div class="w-1 h-8 rounded-full shrink-0" style="background: var(--accent);"></div>
+        <div class="min-w-0 flex-1">
+          <div class="text-[11px] font-bold flex items-center gap-1" style="color: var(--accent);"><i data-lucide="pin" class="w-3 h-3"></i>고정된 메시지</div>
+          <div id="pinnedText" class="text-xs opacity-80 truncate"></div>
+        </div>
+        <button id="btnUnpin" type="button" class="p-1.5 rounded-lg hover:bg-black/10 opacity-60"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+
+      <div id="emptyRoomState" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center">
+        <div class="max-w-sm rounded-3xl surface border shadow-lg p-6 space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-white shadow" style="background: var(--accent);"><i data-lucide="messages-square" class="w-7 h-7"></i></div>
+          <h3 class="text-lg font-bold">아직 참여한 단톡방이 없어요</h3>
+          <p class="text-xs opacity-70 leading-relaxed">친구에게 이 HTML 파일(또는 링크)과 초대 코드를 보내 가입시킨 뒤, 단톡방을 만들어 실시간으로 대화해 보세요!</p>
+          <div class="flex flex-col sm:flex-row gap-2 pt-1">
+            <button id="btnEmptyCopyInvite" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold surface-2 border flex items-center justify-center gap-1.5"><i data-lucide="link" class="w-4 h-4"></i>초대 정보 복사</button>
+            <button id="btnEmptyCreateRoom" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5" style="background: var(--accent);"><i data-lucide="plus" class="w-4 h-4"></i>단톡방 만들기</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="messageList" class="flex-1 overflow-y-auto msg-scroll px-3 sm:px-5 py-4 space-y-2 relative"></div>
+
+      <button id="btnScrollBottom" type="button" class="hidden absolute right-4 bottom-24 z-10 w-10 h-10 rounded-full surface border shadow-lg flex items-center justify-center">
+        <i data-lucide="chevron-down" class="w-5 h-5"></i>
+      </button>
+
+      <div id="typingBar" class="hidden px-4 py-1.5 text-xs flex items-center gap-2 z-10 header-bg border-t">
+        <div class="flex items-center gap-1" style="color: var(--accent);"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>
+        <span id="typingText" class="font-semibold opacity-85 truncate">친구가 채팅 중...</span>
+      </div>
+
+      <footer id="composerFooter" class="surface border-t px-2.5 sm:px-4 py-2.5 z-10 relative">
+        <div id="replyEditBanner" class="hidden mb-2 px-3 py-2 rounded-xl surface-2 border flex items-center gap-2">
+          <div class="w-1 h-7 rounded-full shrink-0" style="background: var(--accent);"></div>
+          <div class="min-w-0 flex-1">
+            <div id="replyEditLabel" class="text-[11px] font-bold" style="color: var(--accent);">답장</div>
+            <div id="replyEditPreview" class="text-xs opacity-75 truncate"></div>
+          </div>
+          <button id="btnCancelReplyEdit" type="button" class="p-1 rounded-lg hover:bg-black/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <div id="imagePreviewBanner" class="hidden mb-2 flex items-center gap-2 p-2 rounded-xl surface-2 border">
+          <img id="imagePreviewThumb" src="" alt="미리보기" class="w-14 h-14 object-cover rounded-lg border" />
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold truncate" id="imagePreviewName">image.png</div>
+            <div class="text-[11px] opacity-65">전송 버튼을 눌러 보냅니다</div>
+          </div>
+          <button id="btnRemoveImage" type="button" class="p-1.5 rounded-lg hover:bg-black/10 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+
+        <div id="emojiBar" class="hidden mb-2 p-2 rounded-2xl surface-2 border flex flex-wrap gap-1.5"></div>
+
+        <div class="flex items-end gap-1.5 sm:gap-2">
+          <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+          <button id="btnAttachImage" type="button" class="p-2.5 rounded-xl hover:bg-black/5 shrink-0" title="이미지 첨부"><i data-lucide="paperclip" class="w-5 h-5 opacity-70"></i></button>
+          <button id="btnToggleEmoji" type="button" class="p-2.5 rounded-xl hover:bg-black/5 shrink-0" title="이모지"><i data-lucide="smile" class="w-5 h-5 opacity-70"></i></button>
+          <button id="btnInsertSpoiler" type="button" class="hidden sm:flex p-2.5 rounded-xl hover:bg-black/5 shrink-0" title="스포일러"><i data-lucide="eye-off" class="w-5 h-5 opacity-70"></i></button>
+          <button id="btnToggleSilent" type="button" class="p-2.5 rounded-xl hover:bg-black/5 shrink-0" title="무음 전송"><i data-lucide="bell" class="w-5 h-5 opacity-70"></i></button>
+          <div class="flex-1 min-w-0">
+            <textarea id="msgInput" rows="1" placeholder="메시지... (Enter 전송, ||스포일러||)" class="w-full max-h-28 resize-none px-3.5 py-2.5 rounded-2xl text-sm focus:outline-none focus:ring-2" style="background: var(--bg-input); color: var(--text-main); --tw-ring-color: var(--accent);"></textarea>
+          </div>
+          <button id="btnSend" type="button" class="w-10 h-10 rounded-full text-white shrink-0 flex items-center justify-center shadow-sm active:scale-95" style="background: var(--accent);" title="전송"><i data-lucide="send" class="w-4 h-4"></i></button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Right Members Drawer -->
+    <aside id="membersDrawer" class="fixed xl:static inset-y-0 right-0 z-30 w-72 surface border-l flex flex-col transform translate-x-full xl:translate-x-0 transition-transform duration-200 shadow-xl xl:shadow-none">
+      <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <h3 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4"></i>방 정보 및 멤버</h3>
+        <button id="btnCloseMembers" type="button" class="xl:hidden p-1.5 rounded-lg hover:bg-black/5"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-3 space-y-4">
+        <div id="roomManageSection" class="hidden p-3 rounded-2xl surface-2 border space-y-2" style="border-color: var(--border-color);">
+          <div class="text-xs font-bold flex items-center justify-between">
+            <span>이 단톡방 관리</span>
+            <button id="btnCopyRoomCode" type="button" class="text-[11px] font-semibold hover:underline" style="color: var(--accent);">코드 복사</button>
+          </div>
+          <button id="btnInviteToRoom" type="button" class="w-full py-2 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5" style="background: var(--accent);"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i>가입한 친구 초대/수정</button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btnRenameRoom" type="button" class="py-1.5 rounded-xl text-[11px] font-semibold surface border">방 이름 변경</button>
+            <button id="btnDeleteRoom" type="button" class="py-1.5 rounded-xl text-[11px] font-semibold bg-rose-500/15 text-rose-500">방 삭제</button>
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold opacity-60 uppercase mb-2">참여 멤버</div>
+          <div id="memberListContainer" class="space-y-1.5"></div>
+        </div>
+        <div class="p-3 rounded-2xl surface-2 border space-y-2" style="border-color: var(--border-color);">
+          <div class="text-xs font-bold flex items-center gap-1.5"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>24시간 초기화</div>
+          <div class="text-[11px] opacity-70">남은 시간: <span id="drawerCountdown" class="font-bold tabular-nums">23:59:59</span></div>
+          <button id="btnResetNow" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-500">전체 기록 지금 초기화</button>
+        </div>
+        <div class="p-3 rounded-2xl surface-2 border space-y-2" style="border-color: var(--border-color);">
+          <div class="text-xs font-bold flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>스타일</div>
+          <div class="text-[11px] opacity-75">테마: <span id="currentThemeLabel" class="font-semibold">텔레그램 클래식</span></div>
+          <div class="text-[11px] opacity-75">글씨체: <span id="currentFontLabel" class="font-semibold">기본 산세리프</span></div>
+          <button id="btnOpenThemeDrawer" type="button" class="w-full py-2 rounded-xl text-xs font-semibold text-white" style="background: var(--accent);">테마 · 글씨체 변경</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Admin Dashboard Modal (Built-in) -->
+  <div id="adminModal" class="hidden fixed inset-0 z-[55] bg-black/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl surface border shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4 text-sky-500"></i>Firebase 서버 관리자</h3>
+        <button id="btnCloseAdmin" type="button" class="p-1.5 rounded-lg hover:bg-black/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="adminAuthBox" class="p-6 space-y-3 text-center">
+        <p class="text-xs opacity-75">관리자 키를 입력하세요 (기본값: <code>admin2026</code>)</p>
+        <form id="adminKeyForm" class="flex gap-2 max-w-sm mx-auto">
+          <input id="adminKeyInput" type="password" required placeholder="관리자 키" class="flex-1 px-3.5 py-2 rounded-xl text-sm focus:outline-none" style="background: var(--bg-input);" />
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background: var(--accent);">열기</button>
+        </form>
+        <p id="adminAuthErr" class="text-xs text-rose-500 hidden"></p>
+      </div>
+      <div id="adminPanelBox" class="hidden p-5 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-3 rounded-2xl surface-2 border"><div class="text-[11px] opacity-65">가입 유저</div><div id="admUsersCnt" class="text-xl font-bold">0</div></div>
+          <div class="p-3 rounded-2xl surface-2 border"><div class="text-[11px] opacity-65">단톡방</div><div id="admRoomsCnt" class="text-xl font-bold">0</div></div>
+          <div class="p-3 rounded-2xl surface-2 border"><div class="text-[11px] opacity-65">온라인</div><div id="admOnlineCnt" class="text-xl font-bold text-emerald-500">0</div></div>
+        </div>
+        <div class="p-3 rounded-2xl surface-2 border space-y-2">
+          <div class="text-xs font-bold">초대 비밀 코드 변경</div>
+          <form id="admInviteForm" class="flex gap-2">
+            <input id="admInviteInput" type="text" required minlength="4" class="flex-1 px-3 py-2 rounded-xl text-xs surface border" />
+            <button type="submit" class="px-3 py-2 rounded-xl text-xs font-bold text-white" style="background: var(--accent);">변경</button>
+          </form>
+        </div>
+        <div class="p-3 rounded-2xl surface-2 border space-y-2">
+          <div class="text-xs font-bold">전체 단톡방 공지 발송</div>
+          <form id="admAnnounceForm" class="flex gap-2">
+            <input id="admAnnounceInput" type="text" required placeholder="공지 내용 입력" class="flex-1 px-3 py-2 rounded-xl text-xs surface border" />
+            <button type="submit" class="px-3 py-2 rounded-xl text-xs font-bold text-white" style="background: var(--accent);">전송</button>
+          </form>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold">가입 유저 목록 (추방/삭제)</div>
+          <div id="admUsersList" class="space-y-1.5"></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold">단톡방 목록 (기록 비우기/삭제)</div>
+          <div id="admRoomsList" class="space-y-1.5"></div>
+        </div>
+        <button id="admResetAllBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">전체 기록 즉시 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Room Modal -->
+  <div id="createRoomModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl surface border shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <h3 class="font-bold text-base">새 단톡방 만들기</h3>
+        <button id="btnCloseCreateRoom" type="button" class="p-1.5 rounded-lg hover:bg-black/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="createRoomForm" class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+        <input id="newRoomName" type="text" required placeholder="단톡방 이름" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none" style="background: var(--bg-input);" />
+        <div id="roomIconPicker" class="flex flex-wrap gap-1.5"></div>
+        <div>
+          <label class="block text-xs font-semibold opacity-70 mb-1.5">초대할 가입 친구 선택</label>
+          <div id="roomFriendChecklist" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white" style="background: var(--accent);">단톡방 생성하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Join By Code Modal -->
+  <div id="joinCodeModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl surface border shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <h3 class="font-bold text-base">초대코드로 입장</h3>
+        <button id="btnCloseJoinCode" type="button" class="p-1.5 rounded-lg hover:bg-black/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="joinCodeForm" class="p-5 space-y-3">
+        <input id="joinCodeInput" type="text" required placeholder="6자리 초대코드" class="w-full px-3.5 py-2.5 rounded-xl text-sm uppercase focus:outline-none" style="background: var(--bg-input);" />
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold text-white" style="background: var(--accent);">입장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Invite Members Modal -->
+  <div id="inviteModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl surface border shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <h3 class="font-bold text-base">단톡방 멤버 초대/수정</h3>
+        <button id="btnCloseInviteModal" type="button" class="p-1.5 rounded-lg hover:bg-black/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div id="inviteChecklist" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+        <button id="btnConfirmInvite" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold text-white" style="background: var(--accent);">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Room Modal -->
+  <div id="renameRoomModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl surface border shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <h3 class="font-bold text-base">방 이름 변경</h3>
+        <button id="btnCloseRenameModal" type="button" class="p-1.5 rounded-lg hover:bg-black/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="renameRoomForm" class="p-5 space-y-3">
+        <input id="renameRoomInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none" style="background: var(--bg-input);" />
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold text-white" style="background: var(--accent);">변경하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Room Modal -->
+  <div id="deleteRoomModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl surface border shadow-2xl p-5 space-y-3 text-center">
+      <h3 class="font-bold text-base">단톡방을 삭제할까요?</h3>
+      <p class="text-xs opacity-70">모든 참여자의 화면에서 방과 기록이 삭제됩니다.</p>
+      <div class="flex gap-2">
+        <button id="btnCancelDeleteRoom" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold surface-2 border">취소</button>
+        <button id="btnConfirmDeleteRoom" type="button" class="flex-1 py-2 rounded-xl text-xs font-bold bg-rose-500 text-white">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme & Font Modal -->
+  <div id="themeModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl surface border shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <h3 class="font-bold text-base">테마 및 글씨체</h3>
+        <button id="btnCloseThemeModal" type="button" class="p-1.5 rounded-lg hover:bg-black/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
+        <div><div class="text-xs font-bold opacity-70 mb-2.5">채팅방 테마</div><div id="themeGrid" class="grid grid-cols-2 gap-2.5"></div></div>
+        <div><div class="text-xs font-bold opacity-70 mb-2.5">글씨체</div><div id="fontGrid" class="grid grid-cols-1 gap-2"></div></div>
+        <div>
+          <div class="text-xs font-bold opacity-70 mb-2.5">글씨 크기</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-fontsize="13px" class="fontsize-btn py-2 rounded-xl text-xs font-semibold surface-2 border">작게</button>
+            <button type="button" data-fontsize="14px" class="fontsize-btn py-2 rounded-xl text-sm font-semibold surface-2 border">보통</button>
+            <button type="button" data-fontsize="16px" class="fontsize-btn py-2 rounded-xl text-base font-semibold surface-2 border">크게</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Poll Modal -->
+  <div id="pollModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl surface border shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <h3 class="font-bold text-base">투표 만들기</h3>
+        <button id="btnClosePollModal" type="button" class="p-1.5 rounded-lg hover:bg-black/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="pollForm" class="p-5 space-y-3">
+        <input id="pollQuestion" type="text" required placeholder="질문 입력" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none" style="background: var(--bg-input);" />
+        <input id="pollOpt1" type="text" required placeholder="선택지 1" class="w-full px-3 py-2 rounded-xl text-sm focus:outline-none" style="background: var(--bg-input);" />
+        <input id="pollOpt2" type="text" required placeholder="선택지 2" class="w-full px-3 py-2 rounded-xl text-sm focus:outline-none" style="background: var(--bg-input);" />
+        <input id="pollOpt3" type="text" placeholder="선택지 3 (선택)" class="w-full px-3 py-2 rounded-xl text-sm focus:outline-none" style="background: var(--bg-input);" />
+        <input id="pollOpt4" type="text" placeholder="선택지 4 (선택)" class="w-full px-3 py-2 rounded-xl text-sm focus:outline-none" style="background: var(--bg-input);" />
+        <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-sm text-white" style="background: var(--accent);">올리기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <button id="btnCloseLightbox" type="button" class="absolute top-4 right-4 p-2 rounded-full bg-white/15 text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+    <img id="lightboxImg" src="" alt="확대 이미지" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" />
+  </div>
+
+  <div id="reactionPopover" class="hidden fixed z-50 surface border shadow-xl rounded-full px-2 py-1.5 flex items-center gap-1"></div>
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[80] px-4 py-2 rounded-full bg-slate-900/90 text-white text-xs font-semibold shadow-lg pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = "graduation_dday_school_v3";
-    const CHEER_LINES = [
-      "우리 곧 졸업이다! 화이팅!",
-      "오늘 급식 진짜 맛있었다!",
-      "체육시간 축구 한 판 어때?",
-      "농구 3점슛 성공했다!!",
-      "종 치기 1분 전, 심장 뛴다!",
-      "졸업하면 늦잠 실컷 자자!",
-      "다 같이 사진 찍고 가자!",
-      "학사모 각도 잘 나오나?",
-      "힘들어도 조금만 더 버티자!",
-      "오늘도 출석 완료! 최고!"
-    ];
-    const PARTY_LINES = [
-      "졸업 축하해! 꽃길만 걷자!!",
-      "드디어 100%! 그동안 수고했어!",
-      "우리 우정 영원하자!!",
-      "학사모 던져~~ 만세!!"
-    ];
+    (() => {
+      // ▼ 친구에게 파일만 보내고 싶으면 아래에 본인 Firebase Realtime Database URL을 직접 적어두세요!
+      const DEFAULT_FIREBASE_DB_URL = '';
 
-    // 한국 시간(KST) 가져오기
-    function getKSTTime() {
-      try {
-        const now = new Date();
-        const parts = new Intl.DateTimeFormat("en-US", {
-          timeZone: "Asia/Seoul",
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false
-        }).formatToParts(now);
-        const map = {};
-        for (const p of parts) map[p.type] = p.value;
-        const h = Number(map.hour) % 24;
-        const m = Number(map.minute);
-        return {
-          year: Number(map.year),
-          month: Number(map.month),
-          day: Number(map.day),
-          hour: h,
-          minute: m,
-          decimalHour: h + m / 60
-        };
-      } catch (e) {
-        const d = new Date();
-        return {
-          year: d.getFullYear(),
-          month: d.getMonth() + 1,
-          day: d.getDate(),
-          hour: d.getHours(),
-          minute: d.getMinutes(),
-          decimalHour: d.getHours() + d.getMinutes() / 60
-        };
+      const PREF_KEY = 'tg_firebase_prefs_v1';
+      const DAY_MS = 24 * 60 * 60 * 1000;
+      const AVATAR_EMOJIS = ['😎','🦊','🐱','🐶','🐼','🐸','🦁','🦄','🐰','🚀','🎧','🔥'];
+      const ROOM_ICONS = ['💬','🎉','🎮','✈️','🍕','⚽','🎧','📚','🏠','💎','🌙','🔥'];
+      const AVATAR_COLORS = ['#3390ec','#2ecc71','#a855f7','#fb7185','#f59e0b','#14b8a6','#6366f1'];
+      const QUICK_EMOJIS = ['😀','😂','😍','🔥','👍','❤️','😮','😢','🙏','🎉','🤔','💯','👀','🥳','😎','🫶'];
+      const REACTION_CHOICES = ['👍','❤️','😂','😮','😢','🔥'];
+      const THEMES = [
+        { id:'telegram', name:'텔레그램 클래식', swatch:'linear-gradient(135deg,#c7dfbf 50%,#effdde 50%)', desc:'그린 패턴 · 연두' },
+        { id:'tgsky', name:'텔레그램 스카이', swatch:'linear-gradient(135deg,#b9d4ec 50%,#e3f2fd 50%)', desc:'스카이 블루' },
+        { id:'midnight', name:'텔레그램 나이트', swatch:'linear-gradient(135deg,#0e1621 50%,#2b5278 50%)', desc:'딥 네이비 다크' },
+        { id:'insta', name:'인스타 그라데이션', swatch:'linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)', desc:'보라 · 핑크 · 오렌지' },
+        { id:'lavender', name:'라벤더 드림', swatch:'linear-gradient(135deg,#ede9fe 40%,#a855f7 100%)', desc:'파스텔 퍼플' },
+        { id:'peach', name:'선셋 피치', swatch:'linear-gradient(135deg,#ffedd5 40%,#fb7185 100%)', desc:'따뜻한 피치' }
+      ];
+      const FONTS = [
+        { id:'sans', name:'기본 산세리프', sample:'가나다라 Hello 123' },
+        { id:'round', name:'둥근 주아체', sample:'가나다라 Hello 123' },
+        { id:'serif', name:'고운 바탕(명조)', sample:'가나다라 Hello 123' },
+        { id:'hand', name:'손글씨(개구쟁이)', sample:'가나다라 Hello 123' },
+        { id:'mono', name:'고정폭 모노', sample:'가나다라 Hello 123' }
+      ];
+
+      let prefs = { theme:'telegram', font:'sans', fontSize:'14px', dbUrl: DEFAULT_FIREBASE_DB_URL, inviteKey:'', userId:'' };
+      try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
+      if (DEFAULT_FIREBASE_DB_URL) prefs.dbUrl = DEFAULT_FIREBASE_DB_URL;
+      const urlInvite = new URLSearchParams(location.search).get('invite');
+      if (urlInvite) prefs.inviteKey = urlInvite.trim();
+      const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
+
+      let db = null;
+      let serverConfig = { inviteKey: 'myfriends2026', adminKey: 'admin2026', resetAt: Date.now() };
+      let allUsers = {};
+      let onlineMap = {};
+      let allRooms = {};
+      let activeRoom = 'saved';
+      let currentMsgs = {};
+      let savedMsgs = {};
+      let typingMap = {};
+      let me = null;
+
+      let replyToMsgId = null;
+      let editingMsgId = null;
+      let pendingImageData = null;
+      let silentSend = false;
+      let selectedSignupEmoji = AVATAR_EMOJIS[0];
+      let selectedSignupColor = AVATAR_COLORS[0];
+      let selectedRoomIcon = ROOM_ICONS[0];
+      let searchMatches = [];
+      let searchIndex = -1;
+      let activePopoverMsgId = null;
+      let openActionMsgId = null;
+      let msgRef = null;
+      let typingRef = null;
+      let typingTimeout = null;
+      let countdownTimer = null;
+
+      const el = (id) => document.getElementById(id);
+      const esc = (s) => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      const getUser = (id) => allUsers[id] || { id, name:'알 수 없음', avatar:'👤', color:'#94a3b8' };
+      const getMyRooms = () => Object.values(allRooms).filter(r => r && r.members && me && r.members[me.id]);
+      const getActiveRoom = () => activeRoom === 'saved' ? null : (allRooms[activeRoom] || null);
+
+      function hashPw(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return 'h_' + (h >>> 0).toString(16);
       }
-    }
 
-    function getLocalTodayKST() {
-      const k = getKSTTime();
-      return new Date(k.year, k.month - 1, k.day);
-    }
+      function showToast(msg) {
+        const t = el('toast'); t.textContent = msg; t.classList.remove('hidden');
+        clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+      }
 
-    function parseIsoDate(str) {
-      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
-      const [y, m, d] = str.split("-").map(Number);
-      const dt = new Date(y, m - 1, d);
-      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
-      return dt;
-    }
+      function copyText(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+        } else fallbackCopy(text, okMsg);
+      }
+      function fallbackCopy(text, okMsg) {
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast(okMsg); } catch (e) {} ta.remove();
+      }
 
-    function formatIso(dt) {
-      const y = dt.getFullYear();
-      const m = String(dt.getMonth() + 1).padStart(2, "0");
-      const d = String(dt.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
+      function applyAppearance() {
+        document.documentElement.setAttribute('data-theme', prefs.theme);
+        document.documentElement.setAttribute('data-font', prefs.font);
+        document.documentElement.style.setProperty('--msg-size', prefs.fontSize);
+        el('currentThemeLabel').textContent = (THEMES.find(t => t.id === prefs.theme) || THEMES[0]).name;
+        el('currentFontLabel').textContent = (FONTS.find(f => f.id === prefs.font) || FONTS[0]).name;
+      }
 
-    function formatDot(dt) {
-      return formatIso(dt).replaceAll("-", ".");
-    }
+      function formatTime(ts) {
+        const d = new Date(ts); let h = d.getHours(); const m = String(d.getMinutes()).padStart(2,'0');
+        return `${h<12?'오전':'오후'} ${h%12||12}:${m}`;
+      }
+      function formatDateLabel(ts) {
+        const d = new Date(ts); const days = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+        return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${days[d.getDay()]}`;
+      }
+      function formatCountdown(ms) {
+        const s = Math.max(0, Math.floor(ms/1000));
+        return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+      }
+      function highlightQuery(h, q) {
+        if (!q) return h;
+        return h.replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'), '<mark class="search-hit">$1</mark>');
+      }
+      function formatMsgText(raw, q) {
+        return String(raw||'').split(/(\|\|[^|]+\|\|)/g).map(p => {
+          if (p.startsWith('||') && p.endsWith('||') && p.length > 4) {
+            return `<span class="spoiler" data-spoiler="true">${highlightQuery(esc(p.slice(2,-2)), q)}</span>`;
+          }
+          let e = esc(p).replace(/\n/g,'<br>').replace(/([#@][\w가-힣_]+)/g,'<span style="color:var(--accent);font-weight:600;">$1</span>');
+          return highlightQuery(e, q);
+        }).join('');
+      }
 
-    function diffDays(a, b) {
-      const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
-      const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
-      return Math.round((utcA - utcB) / 86400000);
-    }
+      function performResetAll(reason) {
+        const now = Date.now();
+        const updates = {};
+        updates['config/resetAt'] = now;
+        Object.keys(allRooms).forEach(rid => {
+          updates[`messages/${rid}`] = { [`sys_${now}`]: { type:'system', text: reason || '24시간이 지나 기록이 자동 초기화되었습니다.', ts: now } };
+          updates[`rooms/${rid}/pinnedId`] = null;
+        });
+        Object.keys(allUsers).forEach(uid => {
+          updates[`saved/${uid}`] = { [`sys_${now}`]: { type:'system', text:'24시간 초기화로 보관함이 비워졌습니다.', ts: now } };
+        });
+        db.ref().update(updates);
+        showToast('전체 기록이 초기화되었습니다.');
+      }
 
-    function getCurrentSchoolYear(today, startMonth, startDay) {
-      const y = today.getFullYear();
-      const m = today.getMonth() + 1;
-      const d = today.getDate();
-      return (m > startMonth || (m === startMonth && d >= startDay)) ? y : y - 1;
-    }
+      function tickCountdown() {
+        const remain = DAY_MS - (Date.now() - (serverConfig.resetAt || Date.now()));
+        if (remain <= 0 && me) { performResetAll('24시간이 경과하여 자동으로 초기화되었습니다.'); return; }
+        const f = formatCountdown(remain);
+        el('headerCountdown').innerHTML = `<i data-lucide="clock" class="w-3 h-3"></i>${f}`;
+        el('sidebarCountdown').textContent = f;
+        el('drawerCountdown').textContent = f;
+        el('sidebarCountdownBar').style.width = `${Math.max(0, Math.min(100, (remain/DAY_MS)*100))}%`;
+        if (window.lucide) lucide.createIcons({ nodes:[el('headerCountdown')] });
+      }
 
-    function getStartDate(grade, calcMode, startMonth, startDay, today) {
-      const sy = getCurrentSchoolYear(today, startMonth, startDay);
-      const year = calcMode === "full" ? sy - (grade - 1) : sy;
-      return new Date(year, startMonth - 1, startDay);
-    }
-
-    function defaultConfig() {
-      const today = getLocalTodayKST();
-      const sy = getCurrentSchoolYear(today, 3, 2);
-      return {
-        schoolName: "우리 고등학교",
-        currentGrade: 3,
-        startMonth: 3,
-        startDay: 2,
-        gradDate: `${sy + 1}-02-05`,
-        calcMode: "year"
-      };
-    }
-
-    function loadConfig() {
-      const fallback = defaultConfig();
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
-          return fallback;
+      function initFirebase(dbUrl) {
+        const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+        if (!firebase.apps.length) {
+          firebase.initializeApp({ databaseURL: cleanUrl });
         }
-        const parsed = JSON.parse(raw);
-        const grade = [1, 2, 3].includes(Number(parsed.currentGrade)) ? Number(parsed.currentGrade) : 3;
-        const sm = Number(parsed.startMonth) >= 1 && Number(parsed.startMonth) <= 12 ? Number(parsed.startMonth) : 3;
-        const sd = Number(parsed.startDay) >= 1 && Number(parsed.startDay) <= 31 ? Number(parsed.startDay) : 2;
-        const grad = parseIsoDate(parsed.gradDate) ? parsed.gradDate : fallback.gradDate;
-        const mode = parsed.calcMode === "full" ? "full" : "year";
-        return {
-          schoolName: (String(parsed.schoolName || "").trim()) || "우리 고등학교",
-          currentGrade: grade,
-          startMonth: sm,
-          startDay: sd,
-          gradDate: grad,
-          calcMode: mode
-        };
-      } catch (e) {
-        return fallback;
+        db = firebase.database();
+
+        db.ref('config').on('value', (snap) => {
+          const val = snap.val();
+          if (val) serverConfig = { ...serverConfig, ...val };
+          else db.ref('config').set(serverConfig);
+        });
+        db.ref('users').on('value', (snap) => {
+          allUsers = snap.val() || {};
+          if (me && !allUsers[me.id]) {
+            // Kicked by admin
+            me = null; prefs.userId = ''; savePrefs();
+            showToast('계정이 삭제되었습니다.');
+            el('appShell').classList.add('hidden');
+            el('authScreen').classList.remove('hidden');
+          }
+          renderSidebar(); renderMembers(); renderAdmin();
+        });
+        db.ref('online').on('value', (snap) => { onlineMap = snap.val() || {}; renderMembers(); renderAdmin(); });
+        db.ref('rooms').on('value', (snap) => {
+          allRooms = snap.val() || {};
+          if (activeRoom !== 'saved' && (!allRooms[activeRoom] || !allRooms[activeRoom].members?.[me?.id])) {
+            const mine = getMyRooms();
+            switchRoom(mine.length ? mine[0].id : 'saved');
+          }
+          renderSidebar(); renderPinnedBar(); renderAdmin();
+        });
       }
-    }
 
-    function saveConfig(cfg) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-      } catch (e) {}
-    }
+      function enterApp(userObj) {
+        me = userObj;
+        prefs.userId = me.id;
+        savePrefs();
 
-    // State
-    let config = loadConfig();
-    let previewParty = false;
-    let timeOverride = "auto"; // auto | dawn | day | evening | night
-    let soundEnabled = false;
-    let audioCtx = null;
+        const myOnlineRef = db.ref(`online/${me.id}`);
+        myOnlineRef.set(true);
+        myOnlineRef.onDisconnect().remove();
 
-    // Canvas & Animation State
-    const canvas = document.getElementById("scene");
-    const ctx = canvas.getContext("2d");
-    const W = 520, H = 310;
-    let tick = 0;
-    let jumpOffset = 0;
-    let jumpVel = 0;
-    let isBlinking = false;
-    let blinkTimer = 55;
-    let happyTimer = 0;
-    let speechText = "";
-    let speechTimer = 0;
-    let particles = [];
-    let confetti = [];
+        db.ref(`saved/${me.id}`).on('value', (snap) => {
+          savedMsgs = snap.val() || {};
+          if (activeRoom === 'saved') { currentMsgs = savedMsgs; renderMessages(); }
+          renderSidebar();
+        });
 
-    const clouds = [
-      { x: 65, y: 46, speed: 0.22, scale: 0.95 },
-      { x: 265, y: 34, speed: 0.16, scale: 0.85 },
-      { x: 430, y: 58, speed: 0.2, scale: 0.9 }
-    ];
+        el('setupScreen').classList.add('hidden');
+        el('inviteGateScreen').classList.add('hidden');
+        el('authScreen').classList.add('hidden');
+        el('appShell').classList.remove('hidden');
 
-    const stars = Array.from({ length: 34 }, (_, i) => ({
-      x: (i * 97 + 19) % 508 + 6,
-      y: (i * 53 + 11) % 108 + 8,
-      r: (i % 3 === 0) ? 1.8 : 1.1,
-      phase: i * 0.9
-    }));
+        const mine = getMyRooms();
+        switchRoom(mine.length ? mine[0].id : 'saved');
+        if (countdownTimer) clearInterval(countdownTimer);
+        tickCountdown();
+        countdownTimer = setInterval(tickCountdown, 1000);
+        if (window.lucide) lucide.createIcons();
+      }
 
-    function getActiveTimeInfo() {
-      const kst = getKSTTime();
-      let dh = kst.decimalHour;
-      let label = `${String(kst.hour).padStart(2, "0")}:${String(kst.minute).padStart(2, "0")}`;
-      if (timeOverride === "dawn") { dh = 5.6; label = "05:36"; }
-      else if (timeOverride === "day") { dh = 11.5; label = "11:30"; }
-      else if (timeOverride === "evening") { dh = 18.0; label = "18:00"; }
-      else if (timeOverride === "night") { dh = 22.0; label = "22:00"; }
+      function switchRoom(roomId) {
+        if (msgRef) { msgRef.off(); msgRef = null; }
+        if (typingRef) { typingRef.off(); typingRef = null; }
+        activeRoom = roomId;
+        typingMap = {};
+        replyToMsgId = null; editingMsgId = null; updateReplyEditBanner();
 
-      let phase = "day";
-      let phaseKo = "낮 ☀️";
-      if (dh >= 4 && dh < 7) { phase = "dawn"; phaseKo = "새벽 🌅"; }
-      else if (dh >= 7 && dh < 17) { phase = "day"; phaseKo = "낮 ☀️"; }
-      else if (dh >= 17 && dh < 19.5) { phase = "evening"; phaseKo = "저녁 🌇"; }
-      else { phase = "night"; phaseKo = "밤 🌙"; }
-
-      return { decimalHour: dh, label, phase, phaseKo, isAuto: timeOverride === "auto" };
-    }
-
-    function applyBodyTheme(phase) {
-      document.body.classList.remove("theme-dawn", "theme-day", "theme-evening", "theme-night");
-      document.body.classList.add(`theme-${phase}`);
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 1900);
-    }
-
-    function playCuteSound(isParty) {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = isParty ? "triangle" : "sine";
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        if (isParty) {
-          osc.frequency.setValueAtTime(523, now);
-          osc.frequency.exponentialRampToValueAtTime(784, now + 0.12);
-          osc.frequency.exponentialRampToValueAtTime(1046, now + 0.25);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          osc.start(now); osc.stop(now + 0.36);
+        if (roomId === 'saved') {
+          currentMsgs = savedMsgs;
+          renderAll(); scrollToBottom(true); closeDrawers();
         } else {
-          osc.frequency.setValueAtTime(480, now);
-          osc.frequency.exponentialRampToValueAtTime(720, now + 0.09);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-          osc.start(now); osc.stop(now + 0.19);
+          msgRef = db.ref(`messages/${roomId}`);
+          msgRef.on('value', (snap) => {
+            currentMsgs = snap.val() || {};
+            // Mark unread as read
+            if (me) {
+              Object.entries(currentMsgs).forEach(([mid, m]) => {
+                if (m && m.unreadBy && m.unreadBy[me.id]) {
+                  db.ref(`messages/${roomId}/${mid}/unreadBy/${me.id}`).remove();
+                }
+              });
+            }
+            renderMessages();
+            renderSidebar();
+          });
+          typingRef = db.ref(`typing/${roomId}`);
+          typingRef.on('value', (snap) => { typingMap = snap.val() || {}; renderTyping(); });
+          renderAll(); scrollToBottom(true); closeDrawers();
         }
-      } catch (e) {}
-    }
-
-    function computeProgress() {
-      const today = getLocalTodayKST();
-      const gradDate = parseIsoDate(config.gradDate) || parseIsoDate(defaultConfig().gradDate);
-      const startDate = getStartDate(config.currentGrade, config.calcMode, config.startMonth, config.startDay, today);
-      const totalDays = Math.max(1, diffDays(gradDate, startDate));
-      const elapsedDays = diffDays(today, startDate);
-      const remainingDays = diffDays(gradDate, today);
-
-      if (previewParty) {
-        return { today, startDate, gradDate, totalDays, elapsedDays: totalDays, remainingDays: 0, ratio: 1, percent: 100 };
       }
 
-      const ratio = Math.max(0, Math.min(1, elapsedDays / totalDays));
-      return { today, startDate, gradDate, totalDays, elapsedDays, remainingDays, ratio, percent: ratio * 100 };
-    }
-
-    function getMilestoneMessage(percent) {
-      if (percent <= 0) return `${config.startMonth}월 ${config.startDay}일 새 출발! 학교생활 화이팅! 🌱`;
-      if (percent < 25) return "아직 시작 단계예요! 즐거운 추억 만들어봐요 ✨";
-      if (percent < 50) return "꽤 많이 왔어요! 곧 절반 돌파! ☀️";
-      if (percent < 75) return "절반을 넘었어요! 졸업이 성큼 가까워졌어요 💨";
-      if (percent < 90) return "거의 다 왔어요! 학사모가 보이기 시작해요 🎓";
-      if (percent < 100) return "라스트 스퍼트!! 졸업이 눈앞에 있어요 🎉";
-      return "졸업 100% 달성! 진심으로 축하합니다! 🌸";
-    }
-
-    function renderUI() {
-      const info = computeProgress();
-      const ti = getActiveTimeInfo();
-      applyBodyTheme(ti.phase);
-
-      document.getElementById("schoolLabel").textContent = `🎓 ${config.schoolName} 졸업 카운트다운`;
-      document.getElementById("gradeBadge").textContent = `${config.currentGrade}학년`;
-      document.getElementById("kstBadge").textContent = `${ti.isAuto ? "KST" : "미리보기"} ${ti.label} · ${ti.phaseKo}`;
-
-      const modeYearBtn = document.getElementById("modeYearBtn");
-      const modeFullBtn = document.getElementById("modeFullBtn");
-      modeYearBtn.textContent = `📅 올해 기준 (${config.startMonth}/${config.startDay} 개학)`;
-      modeYearBtn.classList.toggle("active-year", config.calcMode === "year");
-      modeFullBtn.classList.toggle("active-full", config.calcMode === "full");
-
-      const ddayEl = document.getElementById("ddayLabel");
-      const pillEl = document.getElementById("percentPill");
-      const fillEl = document.getElementById("barFill");
-      const msgEl = document.getElementById("milestoneMsg");
-      const detailEl = document.getElementById("detailText");
-
-      if (previewParty) {
-        ddayEl.textContent = "D-DAY! (미리보기)";
-        ddayEl.style.color = "#FF6B6B";
-        pillEl.textContent = "100.00%";
-        pillEl.style.background = "#FF6B6B";
-        fillEl.style.background = "#FF6B6B";
-        msgEl.textContent = "드디어 졸업식! 그동안 정말 수고 많았어요 🎉";
-        detailEl.textContent = "미리보기 모드입니다. 버튼을 다시 누르면 현재 날짜로 돌아가요.";
-      } else if (info.remainingDays > 0) {
-        ddayEl.textContent = `D-${info.remainingDays}`;
-        ddayEl.style.color = "#FF7F50";
-        const barColor = config.calcMode === "full" ? "#6E9B7B" : "#FFB703";
-        pillEl.textContent = `${info.percent.toFixed(2)}%`;
-        pillEl.style.background = barColor;
-        fillEl.style.background = barColor;
-        msgEl.textContent = getMilestoneMessage(info.percent);
-        const clamped = Math.max(0, Math.min(info.totalDays, info.elapsedDays));
-        detailEl.textContent = `전체 ${info.totalDays}일 중 ${clamped}일 경과 · 졸업까지 ${info.remainingDays}일 남았어요`;
-      } else if (info.remainingDays === 0) {
-        ddayEl.textContent = "D-DAY!";
-        ddayEl.style.color = "#FF6B6B";
-        pillEl.textContent = "100.00%";
-        pillEl.style.background = "#FF6B6B";
-        fillEl.style.background = "#FF6B6B";
-        msgEl.textContent = "오늘이 바로 졸업식! 졸업을 진심으로 축하합니다! 🎓";
-        detailEl.textContent = `총 ${info.totalDays}일의 여정을 완주했어요!`;
-      } else {
-        const passed = Math.abs(info.remainingDays);
-        ddayEl.textContent = `D+${passed}`;
-        ddayEl.style.color = "#4CAF50";
-        pillEl.textContent = "100.00%";
-        pillEl.style.background = "#4CAF50";
-        fillEl.style.background = "#4CAF50";
-        msgEl.textContent = "졸업 완료! 새로운 출발을 응원합니다! 🌸";
-        detailEl.textContent = `졸업일로부터 ${passed}일이 지났어요`;
+      function renderTyping() {
+        const bar = el('typingBar');
+        if (activeRoom === 'saved' || !me) { bar.classList.add('hidden'); return; }
+        const names = Object.entries(typingMap).filter(([uid, v]) => v && uid !== me.id).map(([uid]) => getUser(uid).name);
+        if (!names.length) { bar.classList.add('hidden'); return; }
+        el('typingText').textContent = `${names.join(', ')}님이 채팅 중...`;
+        bar.classList.remove('hidden');
       }
 
-      fillEl.style.width = `${(info.ratio * 100).toFixed(2)}%`;
-      document.getElementById("barLabel").textContent = `${info.percent.toFixed(2)}%`;
+      function renderSidebar() {
+        if (!me) return;
+        el('sidebarUserAvatar').textContent = me.avatar;
+        el('sidebarUserAvatar').style.background = me.color;
+        el('sidebarUserName').textContent = me.name;
+        el('sidebarUserHandle').textContent = `@${me.id}`;
 
-      const startTag = config.calcMode === "full" ? "입학(0%)" : "개학(0%)";
-      document.getElementById("startDateLabel").textContent = `${startTag}: ${formatDot(info.startDate)}`;
-      document.getElementById("todayLabel").textContent = `오늘: ${formatDot(info.today)}`;
-      document.getElementById("gradDateLabel").textContent = `졸업(100%): ${formatDot(info.gradDate)}`;
-      document.getElementById("tipText").textContent = `공통 개학일(${config.startMonth}월 ${config.startDay}일) 자동 저장 · 학생들을 탭하면 점프하고 말해요!`;
+        const mine = getMyRooms();
+        el('roomTotalBadge').textContent = `${mine.length}개`;
+        const list = el('roomsListContainer');
+        const roomCards = mine.map(r => {
+          const active = activeRoom === r.id;
+          const cnt = r.members ? Object.keys(r.members).length : 1;
+          return `<button type="button" data-room-id="${r.id}" class="w-full text-left p-2.5 rounded-2xl flex items-center gap-2.5" style="background:${active?'var(--accent-soft)':'transparent'};">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg text-white shrink-0" style="background:var(--accent);">${r.icon||'💬'}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between"><span class="text-sm font-bold truncate">${esc(r.name)}</span><span class="text-[10px] opacity-60">${cnt}명</span></div>
+              <div class="text-xs opacity-65 truncate">코드: ${esc(r.inviteCode)}</div>
+            </div></button>`;
+        }).join('');
+        const savedCard = `<button type="button" data-room-id="saved" class="w-full text-left p-2.5 rounded-2xl flex items-center gap-2.5" style="background:${activeRoom==='saved'?'var(--accent-soft)':'transparent'};">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg text-white shrink-0" style="background:#3390ec;">🔖</div>
+          <div class="min-w-0 flex-1"><div class="text-sm font-bold truncate">저장한 메시지</div><div class="text-xs opacity-65 truncate">전달·메모 보관함</div></div></button>`;
+        list.innerHTML = roomCards + savedCard;
+        list.querySelectorAll('[data-room-id]').forEach(b => b.addEventListener('click', () => switchRoom(b.dataset.roomId)));
 
-      if (info.percent >= 100 && confetti.length === 0) spawnConfetti(48);
-    }
+        const room = getActiveRoom();
+        if (room) {
+          el('headerRoomIcon').textContent = room.icon || '💬';
+          el('headerRoomTitle').textContent = room.name;
+          el('headerMemberCount').textContent = `${Object.keys(room.members || {}).length}명`;
+          el('headerStatusText').textContent = `초대코드 ${room.inviteCode}`;
+          el('roomManageSection').classList.remove('hidden');
+          el('emptyRoomState').classList.add('hidden');
+          el('messageList').classList.remove('hidden');
+          el('composerFooter').classList.remove('hidden');
+        } else {
+          el('headerRoomIcon').textContent = '🔖';
+          el('headerRoomTitle').textContent = '저장한 메시지';
+          el('headerMemberCount').textContent = '';
+          el('headerStatusText').textContent = '개인 메모 보관함';
+          el('roomManageSection').classList.add('hidden');
+          const showEmpty = mine.length === 0;
+          el('emptyRoomState').classList.toggle('hidden', !showEmpty);
+          el('messageList').classList.toggle('hidden', showEmpty);
+          el('composerFooter').classList.toggle('hidden', showEmpty);
+        }
+      }
 
-    function spawnParticles(x, y) {
-      const symbols = ["❤", "★", "♪", "✦", "⚽", "🏀"];
-      const colors = ["#FF6B6B", "#FFB703", "#FF8FA3", "#4CC9F0", "#FF7F50"];
-      for (let i = 0; i < 9; i++) {
-        const angle = -Math.PI + 0.3 + Math.random() * (Math.PI - 0.6);
-        const speed = 2.0 + Math.random() * 2.6;
-        particles.push({
-          x: x + (Math.random() - 0.5) * 36,
-          y: y + (Math.random() - 0.5) * 16,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.3,
-          life: 32 + Math.floor(Math.random() * 18),
-          symbol: symbols[Math.floor(Math.random() * symbols.length)],
-          color: colors[Math.floor(Math.random() * colors.length)],
-          size: 12 + Math.floor(Math.random() * 7)
+      function renderMembers() {
+        const room = getActiveRoom();
+        const ids = room && room.members ? Object.keys(room.members) : (me ? [me.id] : []);
+        el('memberListContainer').innerHTML = ids.map(id => {
+          const u = getUser(id); const on = !!onlineMap[id];
+          return `<div class="p-2 rounded-2xl surface-2 border flex items-center gap-2.5" style="border-color:var(--border-color);">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0 relative" style="background:${u.color};">${u.avatar}<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white ${on?'bg-emerald-500':'bg-slate-400'}"></span></div>
+            <div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${esc(u.name)} ${me&&id===me.id?'(나)':''}</div><div class="text-[10px] opacity-65">${on?'온라인':'오프라인'}</div></div></div>`;
+        }).join('');
+      }
+
+      function renderPinnedBar() {
+        const room = getActiveRoom();
+        const pid = room ? room.pinnedId : null;
+        const found = pid && currentMsgs[pid];
+        if (!found) { el('pinnedBar').classList.add('hidden'); return; }
+        el('pinnedBar').classList.remove('hidden');
+        el('pinnedText').textContent = found.type==='image' ? '📷 사진 메시지' : found.type==='poll' ? `📊 ${found.question}` : found.text;
+      }
+
+      function renderMessages() {
+        const container = el('messageList');
+        const entries = Object.entries(currentMsgs || {}).sort((a,b) => (a[1].ts||0) - (b[1].ts||0));
+        const q = !el('searchBar').classList.contains('hidden') ? el('searchInput').value.trim() : '';
+        const room = getActiveRoom();
+        searchMatches = [];
+        let lastDate = ''; let html = '';
+
+        entries.forEach(([id, msg], idx) => {
+          const dLabel = formatDateLabel(msg.ts || Date.now());
+          if (dLabel !== lastDate) { lastDate = dLabel; html += `<div class="flex justify-center my-2"><span class="px-3 py-1 rounded-full text-[11px] font-medium" style="background:var(--sys-bg);color:var(--sys-text);">${dLabel}</span></div>`; }
+          if (msg.type === 'system') { html += `<div class="flex justify-center my-2"><span class="px-3.5 py-1.5 rounded-2xl text-[11px] text-center max-w-[85%]" style="background:var(--sys-bg);color:var(--sys-text);">${esc(msg.text)}</span></div>`; return; }
+
+          const isMe = (me && msg.senderId === me.id) || activeRoom === 'saved';
+          const sender = getUser(msg.senderId);
+          const prev = entries[idx-1]?.[1];
+          const sameAsPrev = prev && prev.type !== 'system' && prev.senderId === msg.senderId && (msg.ts - prev.ts < 180000);
+          const unreadCount = (room && msg.unreadBy) ? Object.keys(msg.unreadBy).length : 0;
+
+          if (q && `${sender.name} ${msg.text||''} ${msg.question||''}`.toLowerCase().includes(q.toLowerCase())) searchMatches.push(id);
+
+          let replyHtml = '';
+          if (msg.replyToId && currentMsgs[msg.replyToId]) {
+            const o = currentMsgs[msg.replyToId];
+            replyHtml = `<button type="button" data-jump-id="${msg.replyToId}" class="w-full text-left mb-1.5 pl-2 pr-2 py-1 rounded-lg bg-black/5 border-l-2 border-current text-[11px] opacity-85 truncate block"><span class="font-bold">${esc(getUser(o.senderId).name)}</span>: ${esc(o.type==='image'?'📷 사진':o.type==='poll'?o.question:o.text)}</button>`;
+          }
+          const fwdHtml = msg.forwardedFrom ? `<div class="text-[10px] opacity-75 italic mb-1">↪ ${esc(msg.forwardedFrom)}님에게서 전달됨</div>` : '';
+
+          let bodyHtml = '';
+          if (msg.type === 'image') {
+            bodyHtml = `<img src="${msg.imageUrl}" data-lightbox="${msg.imageUrl}" class="max-w-[230px] sm:max-w-[270px] w-full rounded-xl cursor-zoom-in block" />` + (msg.text ? `<div class="mt-1.5 break-words">${formatMsgText(msg.text, q)}</div>` : '');
+          } else if (msg.type === 'poll') {
+            const opts = msg.options || [];
+            const total = opts.reduce((s,o) => s + Object.keys(o.votes||{}).length, 0);
+            bodyHtml = `<div class="min-w-[210px]"><div class="text-[10px] font-bold opacity-75 mb-0.5">📊 투표 · 총 ${total}표</div><div class="font-bold text-sm mb-2">${highlightQuery(esc(msg.question), q)}</div><div class="space-y-1.5">${opts.map((o, oi) => {
+              const cnt = Object.keys(o.votes||{}).length; const pct = total ? Math.round(cnt/total*100) : 0; const voted = me && o.votes?.[me.id];
+              return `<button type="button" data-poll-msg="${id}" data-poll-opt="${oi}" class="w-full text-left relative overflow-hidden rounded-xl px-2.5 py-2 border text-xs ${voted?'border-current font-bold':'border-black/15'}"><div class="absolute inset-y-0 left-0 bg-current opacity-15" style="width:${pct}%;"></div><div class="relative flex justify-between gap-2"><span class="truncate">${voted?'✓ ':''}${esc(o.label)}</span><span class="tabular-nums shrink-0">${cnt}표 (${pct}%)</span></div></button>`;
+            }).join('')}</div></div>`;
+          } else {
+            bodyHtml = `<div class="leading-relaxed break-words whitespace-pre-wrap">${formatMsgText(msg.text, q)}</div>`;
+          }
+
+          let reactionsHtml = '';
+          if (msg.reactions) {
+            const chips = Object.entries(msg.reactions).map(([em, map]) => {
+              const cnt = Object.keys(map||{}).length; if (!cnt) return '';
+              const mine = me && map?.[me.id];
+              return `<button type="button" data-react-msg="${id}" data-react-emoji="${em}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold flex items-center gap-1 border" style="background:${mine?'var(--accent-soft)':'var(--bg-surface)'};border-color:${mine?'var(--accent)':'var(--border-color)'};color:var(--text-main);"><span>${em}</span><span>${cnt}</span></button>`;
+            }).join('');
+            if (chips) reactionsHtml = `<div class="flex flex-wrap gap-1 mt-1 ${isMe?'justify-end':'justify-start'}">${chips}</div>`;
+          }
+
+          const meta = `<div class="flex flex-col ${isMe?'items-end':'items-start'} justify-end shrink-0 text-[10px] leading-tight">${unreadCount>0?`<span class="unread-badge mb-0.5">${unreadCount}</span>`:''}<span class="opacity-65 tabular-nums">${msg.silent?'🔕 ':''}${msg.edited?'수정됨 · ':''}${formatTime(msg.ts)}</span></div>`;
+          const acts = `<div class="msg-actions flex items-center gap-0.5 px-1.5 py-1 rounded-full surface border shadow-sm self-center shrink-0">
+            <button type="button" data-action="react" data-msg-id="${id}" class="p-1 rounded-full hover:bg-black/10"><i data-lucide="smile-plus" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-action="reply" data-msg-id="${id}" class="p-1 rounded-full hover:bg-black/10"><i data-lucide="reply" class="w-3.5 h-3.5"></i></button>
+            ${room?`<button type="button" data-action="pin" data-msg-id="${id}" class="p-1 rounded-full hover:bg-black/10"><i data-lucide="pin" class="w-3.5 h-3.5"></i></button>`:''}
+            <button type="button" data-action="copy" data-msg-id="${id}" class="p-1 rounded-full hover:bg-black/10"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-action="forward" data-msg-id="${id}" class="p-1 rounded-full hover:bg-black/10"><i data-lucide="forward" class="w-3.5 h-3.5"></i></button>
+            ${isMe && msg.type==='text'?`<button type="button" data-action="edit" data-msg-id="${id}" class="p-1 rounded-full hover:bg-black/10"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>`:''}
+            ${isMe?`<button type="button" data-action="delete" data-msg-id="${id}" class="p-1 rounded-full hover:bg-rose-500/15 text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`:''}
+          </div>`;
+
+          if (isMe) {
+            html += `<div id="msg_${id}" data-msg-row="${id}" class="msg-row flex items-end justify-end gap-2 ${openActionMsgId===id?'actions-open':''}">${acts}<div class="flex items-end gap-1.5 max-w-[78%]">${meta}<div class="min-w-0"><div class="bubble-me px-3.5 py-2 rounded-2xl rounded-br-sm shadow-sm cursor-pointer" data-toggle-actions="${id}">${fwdHtml}${replyHtml}${bodyHtml}</div>${reactionsHtml}</div></div></div>`;
+          } else {
+            html += `<div id="msg_${id}" data-msg-row="${id}" class="msg-row flex items-end justify-start gap-2 ${openActionMsgId===id?'actions-open':''}"><div class="flex items-start gap-2 max-w-[82%]">${sameAsPrev?'<div class="w-9 shrink-0"></div>':`<div class="w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0" style="background:${sender.color};">${sender.avatar}</div>`}<div class="min-w-0">${sameAsPrev?'':`<div class="text-[11px] font-bold mb-1 ml-0.5" style="color:var(--accent);">${esc(sender.name)}</div>`}<div class="flex items-end gap-1.5"><div class="bubble-other px-3.5 py-2 rounded-2xl rounded-bl-sm shadow-sm cursor-pointer min-w-0" data-toggle-actions="${id}">${fwdHtml}${replyHtml}${bodyHtml}</div>${meta}</div>${reactionsHtml}</div></div>${acts}</div>`;
+          }
+        });
+
+        container.innerHTML = html;
+        container.querySelectorAll('[data-spoiler]').forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); s.classList.toggle('revealed'); }));
+        container.querySelectorAll('[data-lightbox]').forEach(img => img.addEventListener('click', (e) => { e.stopPropagation(); el('lightboxImg').src = img.dataset.lightbox; el('lightboxModal').classList.remove('hidden'); }));
+        container.querySelectorAll('[data-jump-id]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); jumpToMessage(b.dataset.jumpId); }));
+        container.querySelectorAll('[data-toggle-actions]').forEach(b => b.addEventListener('click', (e) => {
+          if (e.target.closest('[data-spoiler],[data-lightbox],[data-jump-id],[data-poll-msg]')) return;
+          openActionMsgId = openActionMsgId === b.dataset.toggleActions ? null : b.dataset.toggleActions;
+          container.querySelectorAll('[data-msg-row]').forEach(r => r.classList.toggle('actions-open', r.dataset.msgRow === openActionMsgId));
+        }));
+        container.querySelectorAll('[data-react-msg]').forEach(c => c.addEventListener('click', (e) => { e.stopPropagation(); toggleReaction(c.dataset.reactMsg, c.dataset.reactEmoji); }));
+        container.querySelectorAll('[data-poll-msg]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); castVote(b.dataset.pollMsg, Number(b.dataset.pollOpt)); }));
+        container.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const act = b.dataset.action, id = b.dataset.msgId, msg = currentMsgs[id];
+          if (act === 'react') openReactionPopover(b, id);
+          else if (act === 'reply') { editingMsgId = null; replyToMsgId = id; updateReplyEditBanner(); el('msgInput').focus(); }
+          else if (act === 'edit' && msg) { replyToMsgId = null; editingMsgId = id; el('msgInput').value = msg.text; updateReplyEditBanner(); el('msgInput').focus(); }
+          else if (act === 'delete') getBaseMsgRef().child(id).remove();
+          else if (act === 'pin' && room) db.ref(`rooms/${activeRoom}/pinnedId`).set(room.pinnedId === id ? null : id);
+          else if (act === 'copy' && msg) copyText(msg.type==='poll'?msg.question:(msg.text||''), '복사되었습니다.');
+          else if (act === 'forward' && msg && me) {
+            const copy = JSON.parse(JSON.stringify(msg));
+            copy.ts = Date.now(); copy.forwardedFrom = getUser(msg.senderId).name; copy.senderId = me.id; delete copy.unreadBy; delete copy.reactions;
+            db.ref(`saved/${me.id}`).push(copy); showToast('저장한 메시지함으로 전달했습니다.');
+          }
+        }));
+        if (q) el('searchCount').textContent = searchMatches.length ? `${Math.max(1,searchIndex+1)}/${searchMatches.length}` : '0/0';
+        renderPinnedBar();
+        if (window.lucide) lucide.createIcons({ nodes:[container] });
+      }
+
+      const getBaseMsgRef = () => activeRoom === 'saved' ? db.ref(`saved/${me.id}`) : db.ref(`messages/${activeRoom}`);
+
+      function toggleReaction(mid, em) {
+        if (!me || activeRoom === 'saved') return;
+        const rRef = db.ref(`messages/${activeRoom}/${mid}/reactions/${em}/${me.id}`);
+        rRef.once('value', snap => { if (snap.exists()) rRef.remove(); else rRef.set(true); });
+      }
+
+      function castVote(mid, oi) {
+        if (!me || activeRoom === 'saved') return;
+        const m = currentMsgs[mid]; if (!m || !m.options) return;
+        m.options.forEach((_, idx) => {
+          const vRef = db.ref(`messages/${activeRoom}/${mid}/options/${idx}/votes/${me.id}`);
+          if (idx === oi) vRef.set(true); else vRef.remove();
         });
       }
-    }
 
-    function spawnConfetti(count) {
-      const palette = ["#FF6B6B", "#FFD166", "#06D6A0", "#4CC9F0", "#C77DFF", "#FF9F1C"];
-      for (let i = 0; i < count; i++) {
-        confetti.push({
-          x: 16 + Math.random() * (W - 32),
-          y: -50 + Math.random() * 70,
-          vx: (Math.random() - 0.5) * 2.8,
-          vy: 1.8 + Math.random() * 2.1,
-          w: 6 + Math.random() * 4,
-          h: 4 + Math.random() * 3,
-          color: palette[Math.floor(Math.random() * palette.length)],
-          phase: Math.random() * Math.PI * 2
+      function renderAll() { renderSidebar(); renderMembers(); renderPinnedBar(); renderMessages(); renderTyping(); }
+      function isNearBottom() { const c = el('messageList'); return c.scrollHeight - c.scrollTop - c.clientHeight < 120; }
+      function scrollToBottom(force) { const c = el('messageList'); if (force || isNearBottom()) { c.scrollTop = c.scrollHeight; el('btnScrollBottom').classList.add('hidden'); } }
+      function jumpToMessage(id) { const n = document.getElementById(`msg_${id}`); if (!n) return; n.scrollIntoView({behavior:'smooth',block:'center'}); n.classList.remove('highlight-flash'); void n.offsetWidth; n.classList.add('highlight-flash'); }
+      function updateReplyEditBanner() {
+        const b = el('replyEditBanner');
+        if (editingMsgId && currentMsgs[editingMsgId]) { el('replyEditLabel').textContent='메시지 수정 중'; el('replyEditPreview').textContent=currentMsgs[editingMsgId].text; b.classList.remove('hidden'); }
+        else if (replyToMsgId && currentMsgs[replyToMsgId]) { const m=currentMsgs[replyToMsgId]; el('replyEditLabel').textContent=`${getUser(m.senderId).name}님에게 답장`; el('replyEditPreview').textContent=m.type==='image'?'📷 사진':m.type==='poll'?m.question:m.text; b.classList.remove('hidden'); }
+        else b.classList.add('hidden');
+      }
+
+      function openReactionPopover(anchor, mid) {
+        const pop = el('reactionPopover'); activePopoverMsgId = mid;
+        pop.innerHTML = REACTION_CHOICES.map(em => `<button type="button" data-p="${em}" class="w-8 h-8 rounded-full hover:bg-black/10 text-lg">${em}</button>`).join('');
+        const r = anchor.getBoundingClientRect(); pop.classList.remove('hidden');
+        pop.style.left = `${Math.max(8, Math.min(window.innerWidth-230, r.left-100))}px`;
+        pop.style.top = `${Math.max(8, r.top-48)}px`;
+        pop.querySelectorAll('button').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); toggleReaction(activePopoverMsgId, b.dataset.p); pop.classList.add('hidden'); }));
+      }
+
+      function sendMessage() {
+        if (!me || !db) return;
+        const inp = el('msgInput'); const text = inp.value.trim();
+        if (editingMsgId) {
+          if (!text) return;
+          getBaseMsgRef().child(editingMsgId).update({ text, edited: true });
+          editingMsgId = null; inp.value = ''; inp.style.height = 'auto'; updateReplyEditBanner(); return;
+        }
+        if (!text && !pendingImageData) return;
+        const room = getActiveRoom();
+        const unreadBy = {};
+        if (room && room.members) Object.keys(room.members).forEach(uid => { if (uid !== me.id) unreadBy[uid] = true; });
+        const payload = {
+          type: pendingImageData ? 'image' : 'text',
+          senderId: me.id,
+          text,
+          ts: Date.now(),
+          silent: silentSend
+        };
+        if (pendingImageData) payload.imageUrl = pendingImageData;
+        if (replyToMsgId) payload.replyToId = replyToMsgId;
+        if (Object.keys(unreadBy).length) payload.unreadBy = unreadBy;
+        getBaseMsgRef().push(payload);
+        if (room) db.ref(`typing/${activeRoom}/${me.id}`).remove();
+        inp.value = ''; inp.style.height = 'auto'; replyToMsgId = null; pendingImageData = null; el('imagePreviewBanner').classList.add('hidden'); updateReplyEditBanner();
+        scrollToBottom(true);
+      }
+
+      function renderAdmin() {
+        if (el('adminPanelBox').classList.contains('hidden')) return;
+        const users = Object.values(allUsers);
+        const rooms = Object.values(allRooms);
+        el('admUsersCnt').textContent = users.length;
+        el('admRoomsCnt').textContent = rooms.length;
+        el('admOnlineCnt').textContent = Object.keys(onlineMap).length;
+        if (!el('admInviteInput').matches(':focus')) el('admInviteInput').value = serverConfig.inviteKey || '';
+
+        el('admUsersList').innerHTML = users.map(u => `
+          <div class="flex items-center justify-between p-2 rounded-xl surface border text-xs">
+            <div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full flex items-center justify-center" style="background:${u.color};">${u.avatar}</span><b>${esc(u.name)}</b><span class="opacity-60">@${esc(u.id)}</span></div>
+            <button type="button" data-adm-del-u="${esc(u.id)}" class="px-2 py-1 rounded bg-rose-500/15 text-rose-500 font-bold">삭제</button>
+          </div>`).join('') || '<div class="text-xs opacity-60">유저 없음</div>';
+        el('admUsersList').querySelectorAll('[data-adm-del-u]').forEach(b => b.addEventListener('click', () => {
+          const uid = b.dataset.admDelU;
+          db.ref(`users/${uid}`).remove();
+          db.ref(`online/${uid}`).remove();
+          rooms.forEach(r => { if (r.members?.[uid]) db.ref(`rooms/${r.id}/members/${uid}`).remove(); });
+          showToast('유저를 삭제했습니다.');
+        }));
+
+        el('admRoomsList').innerHTML = rooms.map(r => `
+          <div class="flex items-center justify-between p-2 rounded-xl surface border text-xs">
+            <div><b>${r.icon||'💬'} ${esc(r.name)}</b> <span class="opacity-60">(${Object.keys(r.members||{}).length}명)</span></div>
+            <div class="space-x-1">
+              <button type="button" data-adm-clr-r="${r.id}" class="px-2 py-1 rounded bg-amber-500/15 text-amber-600 font-bold">비우기</button>
+              <button type="button" data-adm-del-r="${r.id}" class="px-2 py-1 rounded bg-rose-500/15 text-rose-500 font-bold">삭제</button>
+            </div>
+          </div>`).join('') || '<div class="text-xs opacity-60">단톡방 없음</div>';
+        el('admRoomsList').querySelectorAll('[data-adm-clr-r]').forEach(b => b.addEventListener('click', () => {
+          db.ref(`messages/${b.dataset.admClrR}`).set({ [`sys_${Date.now()}`]: { type:'system', text:'관리자가 기록을 비웠습니다.', ts:Date.now() } });
+          showToast('방 기록을 비웠습니다.');
+        }));
+        el('admRoomsList').querySelectorAll('[data-adm-del-r]').forEach(b => b.addEventListener('click', () => {
+          const rid = b.dataset.admDelR;
+          db.ref(`rooms/${rid}`).remove(); db.ref(`messages/${rid}`).remove();
+          showToast('단톡방을 삭제했습니다.');
+        }));
+      }
+
+      function handleImageFile(file) {
+        if (!file || !file.type.startsWith('image/')) return showToast('이미지 파일만 첨부 가능합니다.');
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const max = 800; let w = img.width, h = img.height;
+            if (w > max || h > max) { if (w > h) { h = Math.round(h*max/w); w = max; } else { w = Math.round(w*max/h); h = max; } }
+            const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img,0,0,w,h);
+            pendingImageData = c.toDataURL('image/jpeg', 0.72);
+            el('imagePreviewThumb').src = pendingImageData; el('imagePreviewName').textContent = file.name; el('imagePreviewBanner').classList.remove('hidden');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function closeDrawers() { el('roomSidebar').classList.add('-translate-x-full'); el('membersDrawer').classList.add('translate-x-full'); el('mobileBackdrop').classList.add('hidden'); }
+      function renderPicker(id, list, sel, cb, isColor) {
+        const w = el(id);
+        w.innerHTML = list.map(v => isColor
+          ? `<button type="button" data-v="${v}" class="w-6 h-6 rounded-full border-2 ${v===sel?'border-slate-900 scale-110':'border-white shadow'}" style="background:${v};"></button>`
+          : `<button type="button" data-v="${v}" class="w-8 h-8 rounded-xl border text-base ${v===sel?'border-sky-500 bg-sky-100 scale-110':'border-black/10'}">${v}</button>`).join('');
+        w.querySelectorAll('button').forEach(b => b.addEventListener('click', () => cb(b.dataset.v)));
+      }
+      function initAuthPickers() {
+        renderPicker('emojiAvatarPicker', AVATAR_EMOJIS, selectedSignupEmoji, v => { selectedSignupEmoji = v; initAuthPickers(); });
+        renderPicker('colorAvatarPicker', AVATAR_COLORS, selectedSignupColor, v => { selectedSignupColor = v; initAuthPickers(); }, true);
+      }
+      function initRoomIconPicker() { renderPicker('roomIconPicker', ROOM_ICONS, selectedRoomIcon, v => { selectedRoomIcon = v; initRoomIconPicker(); }); }
+      function initStyleModal() {
+        el('themeGrid').innerHTML = THEMES.map(t => `<button type="button" data-th="${t.id}" class="text-left p-2.5 rounded-2xl surface-2 border"><div class="w-full h-10 rounded-xl mb-2" style="background:${t.swatch};"></div><div class="text-xs font-bold">${t.name}</div><div class="text-[10px] opacity-65">${t.desc}</div></button>`).join('');
+        el('themeGrid').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { prefs.theme = b.dataset.th; savePrefs(); applyAppearance(); renderMessages(); }));
+        el('fontGrid').innerHTML = FONTS.map(f => `<button type="button" data-fn="${f.id}" class="text-left p-3 rounded-2xl surface-2 border"><div class="text-xs font-bold">${f.name}</div><div class="text-sm mt-0.5">${f.sample}</div></button>`).join('');
+        el('fontGrid').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { prefs.font = b.dataset.fn; savePrefs(); applyAppearance(); }));
+        document.querySelectorAll('.fontsize-btn').forEach(b => b.addEventListener('click', () => { prefs.fontSize = b.dataset.fontsize; savePrefs(); applyAppearance(); }));
+      }
+
+      async function boot() {
+        applyAppearance(); initAuthPickers(); initStyleModal(); bindEvents();
+        if (window.lucide) lucide.createIcons();
+
+        if (!prefs.dbUrl) {
+          el('setupScreen').classList.remove('hidden');
+          return;
+        }
+        try {
+          initFirebase(prefs.dbUrl);
+          const cfgSnap = await db.ref('config').once('value');
+          if (cfgSnap.exists()) serverConfig = { ...serverConfig, ...cfgSnap.val() };
+          else await db.ref('config').set(serverConfig);
+
+          if (!prefs.inviteKey || prefs.inviteKey !== serverConfig.inviteKey) {
+            el('inviteGateScreen').classList.remove('hidden');
+            return;
+          }
+          if (prefs.userId) {
+            const uSnap = await db.ref(`users/${prefs.userId}`).once('value');
+            if (uSnap.exists()) { enterApp(uSnap.val()); return; }
+          }
+          el('authScreen').classList.remove('hidden');
+        } catch (err) {
+          el('setupScreen').classList.remove('hidden');
+          el('setupError').textContent = 'Firebase 연결 실패: DB 주소와 규칙(테스트 모드)을 확인해 주세요.';
+          el('setupError').classList.remove('hidden');
+        }
+      }
+
+      function bindEvents() {
+        el('setupForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const url = el('setupDbUrl').value.trim();
+          const inv = el('setupInviteKey').value.trim() || 'myfriends2026';
+          const adm = el('setupAdminKey').value.trim() || 'admin2026';
+          try {
+            prefs.dbUrl = url; prefs.inviteKey = inv; savePrefs();
+            initFirebase(url);
+            await db.ref('config').update({ inviteKey: inv, adminKey: adm, resetAt: Date.now() });
+            el('setupScreen').classList.add('hidden');
+            el('authScreen').classList.remove('hidden');
+            showToast('Firebase 연결 완료!');
+          } catch (err) {
+            el('setupError').textContent = '연결 오류: ' + err.message;
+            el('setupError').classList.remove('hidden');
+          }
+        });
+        el('btnResetFirebaseUrl').addEventListener('click', () => {
+          prefs.dbUrl = ''; savePrefs(); location.reload();
+        });
+
+        el('inviteGateForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const k = el('inviteCodeInput').value.trim();
+          if (k === serverConfig.inviteKey) {
+            prefs.inviteKey = k; savePrefs();
+            el('inviteGateScreen').classList.add('hidden'); el('inviteGateError').classList.add('hidden');
+            el('authScreen').classList.remove('hidden');
+          } else {
+            el('inviteGateError').textContent = '초대 코드가 올바르지 않습니다.'; el('inviteGateError').classList.remove('hidden');
+          }
+        });
+
+        el('tabLogin').addEventListener('click', () => { el('loginForm').classList.remove('hidden'); el('signupForm').classList.add('hidden'); el('tabLogin').className='py-2 rounded-xl text-sm font-semibold bg-white text-slate-900 shadow-sm'; el('tabSignup').className='py-2 rounded-xl text-sm font-semibold text-slate-500'; });
+        el('tabSignup').addEventListener('click', () => { el('signupForm').classList.remove('hidden'); el('loginForm').classList.add('hidden'); el('tabSignup').className='py-2 rounded-xl text-sm font-semibold bg-white text-slate-900 shadow-sm'; el('tabLogin').className='py-2 rounded-xl text-sm font-semibold text-slate-500'; });
+
+        el('loginForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const id = el('loginId').value.trim().toLowerCase();
+          const pw = el('loginPw').value;
+          const snap = await db.ref(`users/${id}`).once('value');
+          const u = snap.val();
+          if (!u || u.pwHash !== hashPw(pw)) { el('loginError').textContent='아이디 또는 비밀번호가 일치하지 않습니다.'; el('loginError').classList.remove('hidden'); return; }
+          el('loginError').classList.add('hidden'); enterApp(u);
+        });
+        el('signupForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const id = el('signupId').value.trim().toLowerCase();
+          const name = el('signupName').value.trim();
+          const pw = el('signupPw').value;
+          if (pw.length < 4) { el('signupError').textContent='비밀번호는 4자 이상 입력해 주세요.'; el('signupError').classList.remove('hidden'); return; }
+          const snap = await db.ref(`users/${id}`).once('value');
+          if (snap.exists()) { el('signupError').textContent='이미 존재하는 아이디입니다.'; el('signupError').classList.remove('hidden'); return; }
+          const u = { id, name, pwHash: hashPw(pw), avatar: selectedSignupEmoji, color: selectedSignupColor, createdAt: Date.now() };
+          await db.ref(`users/${id}`).set(u);
+          await db.ref(`saved/${id}`).set({ [`sys_${Date.now()}`]: { type:'system', text:'저장한 메시지 보관함입니다.', ts:Date.now() } });
+          el('signupError').classList.add('hidden'); enterApp(u);
+        });
+        el('btnLogout').addEventListener('click', () => {
+          if (me) db.ref(`online/${me.id}`).remove();
+          me = null; prefs.userId = ''; savePrefs();
+          el('appShell').classList.add('hidden'); el('authScreen').classList.remove('hidden');
+        });
+
+        const copyInviteInfo = () => copyText(`초대 코드: ${serverConfig.inviteKey}\nDB 주소: ${prefs.dbUrl}`, '초대 코드와 DB 주소를 복사했습니다!');
+        el('btnCopyShareLink').addEventListener('click', copyInviteInfo);
+        el('btnEmptyCopyInvite').addEventListener('click', copyInviteInfo);
+
+        const openCreate = () => {
+          initRoomIconPicker();
+          const others = Object.values(allUsers).filter(u => me && u.id !== me.id);
+          el('roomFriendChecklist').innerHTML = others.length ? others.map(u => `<label class="flex items-center gap-2.5 p-2 rounded-xl surface-2 border cursor-pointer"><input type="checkbox" value="${u.id}" class="rc-chk w-4 h-4 accent-sky-500" /><div class="w-8 h-8 rounded-full flex items-center justify-center text-sm" style="background:${u.color};">${u.avatar}</div><div class="text-xs font-bold">${esc(u.name)}</div></label>`).join('') : `<div class="p-3 rounded-xl surface-2 border text-xs opacity-70 text-center">가입한 친구가 아직 없습니다. 혼자 만든 뒤 초대할 수 있어요!</div>`;
+          el('createRoomModal').classList.remove('hidden');
+        };
+        el('btnOpenCreateRoom').addEventListener('click', openCreate); el('btnEmptyCreateRoom').addEventListener('click', openCreate);
+        el('btnCloseCreateRoom').addEventListener('click', () => el('createRoomModal').classList.add('hidden'));
+        el('createRoomForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = el('newRoomName').value.trim(); if (!name || !me) return;
+          const members = { [me.id]: true };
+          document.querySelectorAll('.rc-chk:checked').forEach(c => { members[c.value] = true; });
+          const rid = 'room_' + Date.now();
+          const code = Math.random().toString(36).slice(2,8).toUpperCase();
+          await db.ref(`rooms/${rid}`).set({ id: rid, name, icon: selectedRoomIcon, ownerId: me.id, members, inviteCode: code, createdAt: Date.now() });
+          await db.ref(`messages/${rid}`).set({ [`sys_${Date.now()}`]: { type:'system', text:`"${name}" 단톡방이 생성되었습니다.`, ts:Date.now() } });
+          el('newRoomName').value=''; el('createRoomModal').classList.add('hidden'); switchRoom(rid);
+        });
+
+        el('btnOpenJoinCode').addEventListener('click', () => el('joinCodeModal').classList.remove('hidden'));
+        el('btnCloseJoinCode').addEventListener('click', () => el('joinCodeModal').classList.add('hidden'));
+        el('joinCodeForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const code = el('joinCodeInput').value.trim().toUpperCase();
+          const target = Object.values(allRooms).find(r => r.inviteCode === code);
+          if (!target) return showToast('해당 코드의 방이 없습니다.');
+          db.ref(`rooms/${target.id}/members/${me.id}`).set(true);
+          db.ref(`messages/${target.id}`).push({ type:'system', text:`${me.name}님이 입장했습니다.`, ts:Date.now() });
+          el('joinCodeInput').value=''; el('joinCodeModal').classList.add('hidden'); switchRoom(target.id);
+        });
+
+        el('btnCopyRoomCode').addEventListener('click', () => { const r = getActiveRoom(); if (r) copyText(r.inviteCode, `방 초대코드 복사: ${r.inviteCode}`); });
+        el('btnInviteToRoom').addEventListener('click', () => {
+          const r = getActiveRoom(); if (!r) return;
+          const others = Object.values(allUsers).filter(u => me && u.id !== me.id);
+          el('inviteChecklist').innerHTML = others.length ? others.map(u => `<label class="flex items-center gap-2.5 p-2 rounded-xl surface-2 border cursor-pointer"><input type="checkbox" value="${u.id}" class="inv-chk w-4 h-4 accent-sky-500" ${r.members?.[u.id]?'checked':''} /><div class="w-8 h-8 rounded-full flex items-center justify-center text-sm" style="background:${u.color};">${u.avatar}</div><div class="text-xs font-bold">${esc(u.name)}</div></label>`).join('') : `<div class="p-3 rounded-xl surface-2 border text-xs opacity-70 text-center">초대할 친구가 없습니다.</div>`;
+          el('inviteModal').classList.remove('hidden');
+        });
+        el('btnCloseInviteModal').addEventListener('click', () => el('inviteModal').classList.add('hidden'));
+        el('btnConfirmInvite').addEventListener('click', () => {
+          const r = getActiveRoom(); if (!r) return;
+          const next = { [r.ownerId]: true };
+          document.querySelectorAll('.inv-chk:checked').forEach(c => { next[c.value] = true; });
+          db.ref(`rooms/${r.id}/members`).set(next);
+          el('inviteModal').classList.add('hidden'); showToast('멤버가 업데이트되었습니다.');
+        });
+
+        el('btnRenameRoom').addEventListener('click', () => { const r = getActiveRoom(); if (r) { el('renameRoomInput').value = r.name; el('renameRoomModal').classList.remove('hidden'); } });
+        el('btnCloseRenameModal').addEventListener('click', () => el('renameRoomModal').classList.add('hidden'));
+        el('renameRoomForm').addEventListener('submit', (e) => { e.preventDefault(); db.ref(`rooms/${activeRoom}/name`).set(el('renameRoomInput').value.trim()); el('renameRoomModal').classList.add('hidden'); });
+
+        el('btnDeleteRoom').addEventListener('click', () => el('deleteRoomModal').classList.remove('hidden'));
+        el('btnCancelDeleteRoom').addEventListener('click', () => el('deleteRoomModal').classList.add('hidden'));
+        el('btnConfirmDeleteRoom').addEventListener('click', () => { db.ref(`rooms/${activeRoom}`).remove(); db.ref(`messages/${activeRoom}`).remove(); el('deleteRoomModal').classList.add('hidden'); switchRoom('saved'); });
+
+        // Admin modal
+        el('btnOpenAdmin').addEventListener('click', () => { el('adminModal').classList.remove('hidden'); closeDrawers(); });
+        el('btnCloseAdmin').addEventListener('click', () => el('adminModal').classList.add('hidden'));
+        el('adminKeyForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (el('adminKeyInput').value.trim() === (serverConfig.adminKey || 'admin2026')) {
+            el('adminAuthBox').classList.add('hidden'); el('adminPanelBox').classList.remove('hidden'); el('adminAuthErr').classList.add('hidden'); renderAdmin();
+          } else { el('adminAuthErr').textContent='관리자 키가 일치하지 않습니다.'; el('adminAuthErr').classList.remove('hidden'); }
+        });
+        el('admInviteForm').addEventListener('submit', (e) => { e.preventDefault(); db.ref('config/inviteKey').set(el('admInviteInput').value.trim()); showToast('초대 코드 변경 완료!'); });
+        el('admAnnounceForm').addEventListener('submit', (e) => {
+          e.preventDefault(); const t = el('admAnnounceInput').value.trim(); if (!t) return;
+          Object.keys(allRooms).forEach(rid => db.ref(`messages/${rid}`).push({ type:'system', text:`📢 [관리자 공지] ${t}`, ts:Date.now() }));
+          el('admAnnounceInput').value=''; showToast('전체 방에 공지를 보냈습니다.');
+        });
+        el('admResetAllBtn').addEventListener('click', () => performResetAll('관리자가 전체 기록을 초기화했습니다.'));
+
+        // Drawers, Search, Theme, Poll, Composer
+        el('btnToggleRoomSidebar').addEventListener('click', () => { el('roomSidebar').classList.remove('-translate-x-full'); el('mobileBackdrop').classList.remove('hidden'); });
+        el('btnCloseRoomSidebar').addEventListener('click', closeDrawers);
+        el('btnToggleMembers').addEventListener('click', () => { el('membersDrawer').classList.remove('translate-x-full'); if (window.innerWidth<1280) el('mobileBackdrop').classList.remove('hidden'); });
+        el('btnCloseMembers').addEventListener('click', closeDrawers);
+        el('mobileBackdrop').addEventListener('click', closeDrawers);
+
+        el('btnToggleSearch').addEventListener('click', () => { el('searchBar').classList.toggle('hidden'); if (!el('searchBar').classList.contains('hidden')) el('searchInput').focus(); else { el('searchInput').value=''; renderMessages(); } });
+        el('btnCloseSearch').addEventListener('click', () => { el('searchBar').classList.add('hidden'); el('searchInput').value=''; renderMessages(); });
+        el('searchInput').addEventListener('input', () => { searchIndex=0; renderMessages(); });
+        el('btnSearchNext').addEventListener('click', () => { if (!searchMatches.length) return; searchIndex=(searchIndex+1)%searchMatches.length; jumpToMessage(searchMatches[searchIndex]); el('searchCount').textContent=`${searchIndex+1}/${searchMatches.length}`; });
+        el('btnSearchPrev').addEventListener('click', () => { if (!searchMatches.length) return; searchIndex=(searchIndex-1+searchMatches.length)%searchMatches.length; jumpToMessage(searchMatches[searchIndex]); el('searchCount').textContent=`${searchIndex+1}/${searchMatches.length}`; });
+
+        el('pinnedBar').addEventListener('click', (e) => { const r = getActiveRoom(); if (!e.target.closest('#btnUnpin') && r?.pinnedId) jumpToMessage(r.pinnedId); });
+        el('btnUnpin').addEventListener('click', (e) => { e.stopPropagation(); db.ref(`rooms/${activeRoom}/pinnedId`).set(null); });
+
+        const openTheme = () => el('themeModal').classList.remove('hidden');
+        el('btnOpenTheme').addEventListener('click', openTheme); el('btnOpenThemeSidebar').addEventListener('click', openTheme); el('btnOpenThemeDrawer').addEventListener('click', openTheme);
+        el('btnCloseThemeModal').addEventListener('click', () => el('themeModal').classList.add('hidden'));
+
+        el('btnOpenPoll').addEventListener('click', () => el('pollModal').classList.remove('hidden'));
+        el('btnClosePollModal').addEventListener('click', () => el('pollModal').classList.add('hidden'));
+        el('pollForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const opts = [el('pollOpt1').value, el('pollOpt2').value, el('pollOpt3').value, el('pollOpt4').value].map(s=>s.trim()).filter(Boolean);
+          if (opts.length < 2) return;
+          getBaseMsgRef().push({ type:'poll', senderId: me.id, question: el('pollQuestion').value.trim(), options: opts.map(label => ({ label })), ts: Date.now() });
+          el('pollForm').reset(); el('pollModal').classList.add('hidden');
+        });
+
+        el('btnCloseLightbox').addEventListener('click', () => el('lightboxModal').classList.add('hidden'));
+        el('emojiBar').innerHTML = QUICK_EMOJIS.map(em => `<button type="button" data-e="${em}" class="w-8 h-8 rounded-xl hover:bg-black/10 text-lg">${em}</button>`).join('');
+        el('emojiBar').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { el('msgInput').value += b.dataset.e; el('msgInput').focus(); }));
+        el('btnToggleEmoji').addEventListener('click', () => el('emojiBar').classList.toggle('hidden'));
+        el('btnInsertSpoiler').addEventListener('click', () => { const i=el('msgInput'); const s=i.selectionStart, e=i.selectionEnd; i.value=i.value.slice(0,s)+`||${i.value.slice(s,e)||'비밀'}||`+i.value.slice(e); i.focus(); });
+        el('btnToggleSilent').addEventListener('click', () => { silentSend=!silentSend; el('btnToggleSilent').innerHTML = silentSend?'<i data-lucide="bell-off" class="w-5 h-5" style="color:var(--accent);"></i>':'<i data-lucide="bell" class="w-5 h-5 opacity-70"></i>'; if (window.lucide) lucide.createIcons({ nodes:[el('btnToggleSilent')] }); });
+
+        el('btnAttachImage').addEventListener('click', () => el('imageFileInput').click());
+        el('imageFileInput').addEventListener('change', (e) => { if (e.target.files[0]) handleImageFile(e.target.files[0]); e.target.value=''; });
+        el('btnRemoveImage').addEventListener('click', () => { pendingImageData=null; el('imagePreviewBanner').classList.add('hidden'); });
+        el('btnCancelReplyEdit').addEventListener('click', () => { replyToMsgId=null; editingMsgId=null; updateReplyEditBanner(); });
+
+        el('msgInput').addEventListener('input', (e) => {
+          e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,112)+'px';
+          if (me && activeRoom !== 'saved' && db) {
+            const tRef = db.ref(`typing/${activeRoom}/${me.id}`);
+            tRef.set(true); tRef.onDisconnect().remove();
+            clearTimeout(typingTimeout); typingTimeout = setTimeout(() => tRef.remove(), 1500);
+          }
+        });
+        el('msgInput').addEventListener('keydown', (e) => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+        el('btnSend').addEventListener('click', sendMessage);
+        el('btnScrollBottom').addEventListener('click', () => scrollToBottom(true));
+        el('messageList').addEventListener('scroll', () => { el('btnScrollBottom').classList.toggle('hidden', isNearBottom()); });
+        el('btnResetNow').addEventListener('click', () => performResetAll('수동 요청으로 기록이 초기화되었습니다.'));
+
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('#reactionPopover') && !e.target.closest('[data-action="react"]')) el('reactionPopover').classList.add('hidden');
+          if (!e.target.closest('.msg-actions') && !e.target.closest('[data-toggle-actions]') && openActionMsgId) {
+            openActionMsgId=null; document.querySelectorAll('[data-msg-row].actions-open').forEach(r => r.classList.remove('actions-open'));
+          }
         });
       }
-    }
 
-    function triggerReaction(x, y) {
-      const info = computeProgress();
-      jumpVel = -9.2;
-      happyTimer = 46;
-      if (info.percent >= 100) {
-        speechText = PARTY_LINES[Math.floor(Math.random() * PARTY_LINES.length)];
-        spawnConfetti(28);
-        playCuteSound(true);
-      } else {
-        speechText = CHEER_LINES[Math.floor(Math.random() * CHEER_LINES.length)];
-        playCuteSound(false);
-      }
-      speechTimer = 100;
-      spawnParticles(x, y);
-    }
-
-    function oval(cx, cy, rx, ry, fill, stroke, lw = 1.8) {
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-    }
-
-    function drawRoundRect(x, y, w, h, r, fill, stroke, lw = 2) {
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-    }
-
-    // 하늘 + 해/달 궤적 + 별
-    function drawSky(ti) {
-      const grad = ctx.createLinearGradient(0, 0, 0, 155);
-      if (ti.phase === "dawn") {
-        grad.addColorStop(0, "#2C336B");
-        grad.addColorStop(0.55, "#7E6BA8");
-        grad.addColorStop(1, "#F9B89E");
-      } else if (ti.phase === "day") {
-        grad.addColorStop(0, "#7EC8F2");
-        grad.addColorStop(0.65, "#BCE6FF");
-        grad.addColorStop(1, "#EAF7FF");
-      } else if (ti.phase === "evening") {
-        grad.addColorStop(0, "#3D3E75");
-        grad.addColorStop(0.5, "#C96A7A");
-        grad.addColorStop(1, "#FFC27A");
-      } else {
-        grad.addColorStop(0, "#0F1733");
-        grad.addColorStop(0.65, "#1E2C57");
-        grad.addColorStop(1, "#324473");
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, 165);
-
-      // 별 (새벽/밤/저녁)
-      const starAlpha = ti.phase === "night" ? 0.92 : (ti.phase === "dawn" ? 0.48 : (ti.phase === "evening" ? 0.25 : 0));
-      if (starAlpha > 0) {
-        for (const s of stars) {
-          const twinkle = 0.55 + 0.45 * Math.sin(tick * 0.08 + s.phase);
-          ctx.fillStyle = `rgba(255, 250, 220, ${starAlpha * twinkle})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // 해(06~18시) / 달(18~06시) 궤적 이동
-      const dh = ti.decimalHour;
-      const isSunTime = dh >= 6 && dh < 18.5;
-      if (isSunTime) {
-        const t = Math.max(0, Math.min(1, (dh - 6) / 12.5));
-        const sx = 46 + t * (W - 92);
-        const sy = 118 - Math.sin(t * Math.PI) * 86;
-        const pulse = Math.sin(tick * 0.08) * 3;
-        const sunColor = (ti.phase === "evening" || ti.phase === "dawn") ? "#FF9F68" : "#FFD54F";
-        const haloColor = (ti.phase === "evening" || ti.phase === "dawn") ? "rgba(255, 140, 90, 0.32)" : "rgba(255, 224, 102, 0.35)";
-        ctx.beginPath(); ctx.arc(sx, sy, 28 + pulse, 0, Math.PI * 2); ctx.fillStyle = haloColor; ctx.fill();
-        ctx.beginPath(); ctx.arc(sx, sy, 18, 0, Math.PI * 2); ctx.fillStyle = sunColor; ctx.fill();
-      } else {
-        const nightT = dh >= 18.5 ? (dh - 18.5) / 11.5 : (dh + 5.5) / 11.5;
-        const t = Math.max(0, Math.min(1, nightT));
-        const mx = 46 + t * (W - 92);
-        const my = 116 - Math.sin(t * Math.PI) * 84;
-        ctx.beginPath(); ctx.arc(mx, my, 25, 0, Math.PI * 2); ctx.fillStyle = "rgba(255, 245, 190, 0.2)"; ctx.fill();
-        ctx.beginPath(); ctx.arc(mx, my, 15, 0, Math.PI * 2); ctx.fillStyle = "#FFF4C2"; ctx.fill();
-        // 초승달 음영
-        const maskColor = ti.phase === "dawn" ? "#4F4987" : "#162044";
-        ctx.beginPath(); ctx.arc(mx + 6, my - 3, 12.5, 0, Math.PI * 2); ctx.fillStyle = maskColor; ctx.fill();
-      }
-
-      // 구름
-      const cloudColor = ti.phase === "night"
-        ? "rgba(110, 128, 175, 0.26)"
-        : (ti.phase === "evening" ? "rgba(255, 200, 180, 0.65)" : (ti.phase === "dawn" ? "rgba(240, 210, 225, 0.58)" : "rgba(255, 255, 255, 0.9)"));
-      ctx.fillStyle = cloudColor;
-      for (const cl of clouds) {
-        const r = 14 * cl.scale;
-        ctx.beginPath();
-        ctx.ellipse(cl.x - r * 0.6, cl.y + r * 0.1, r * 0.8, r * 0.6, 0, 0, Math.PI * 2);
-        ctx.ellipse(cl.x + r * 0.3, cl.y - r * 0.1, r * 0.9, r * 0.8, 0, 0, Math.PI * 2);
-        ctx.ellipse(cl.x + r * 1.1, cl.y + r * 0.15, r * 0.7, r * 0.55, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // 학교 건물
-    function drawSchoolBuilding(ti) {
-      const isLit = (ti.phase === "evening" || ti.phase === "night");
-      // 먼 산/나무 실루엣
-      ctx.fillStyle = ti.phase === "night" ? "#1E3042" : (ti.phase === "evening" ? "#6D5B6E" : "#8CC49B");
-      oval(95, 165, 110, 32, ctx.fillStyle, null);
-      oval(425, 165, 120, 34, ctx.fillStyle, null);
-
-      // 건물 본체 (좌측~중앙)
-      const bx = 68, by = 92, bw = 278, bh = 74;
-      const wall = ti.phase === "night" ? "#6D768E" : (ti.phase === "evening" ? "#F0CFC0" : "#F8EFE2");
-      const roof = ti.phase === "night" ? "#3A445E" : "#C96A58";
-      const line = ti.phase === "night" ? "#2E354A" : "#A68E7A";
-
-      ctx.fillStyle = wall;
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(bx, by, bw, bh);
-
-      // 지붕 난간
-      ctx.fillStyle = roof;
-      ctx.fillRect(bx - 4, by - 8, bw + 8, 9);
-
-      // 옥상 시계탑
-      ctx.fillStyle = wall;
-      ctx.fillRect(bx + 112, by - 28, 54, 24);
-      ctx.strokeRect(bx + 112, by - 28, 54, 24);
-      ctx.fillStyle = roof;
-      ctx.fillRect(bx + 108, by - 33, 62, 6);
-      oval(bx + 139, by - 16, 9, 9, "#FFFFFF", "#5A4638", 1.5);
-      // 시계 바늘
-      ctx.strokeStyle = "#3A2C22";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(bx + 139, by - 16); ctx.lineTo(bx + 139, by - 22);
-      ctx.moveTo(bx + 139, by - 16); ctx.lineTo(bx + 144, by - 16);
-      ctx.stroke();
-
-      // 국기/학교 깃대
-      ctx.strokeStyle = "#CBD2E0";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(bx + 24, by - 8); ctx.lineTo(bx + 24, by - 40); ctx.stroke();
-      const wave = Math.sin(tick * 0.14) * 2;
-      ctx.fillStyle = "#FF6B6B";
-      ctx.beginPath();
-      ctx.moveTo(bx + 24, by - 39);
-      ctx.lineTo(bx + 42, by - 36 + wave);
-      ctx.lineTo(bx + 24, by - 29);
-      ctx.closePath();
-      ctx.fill();
-
-      // 창문 (저녁/밤에는 따뜻한 노란 불빛!)
-      for (let row = 0; row < 2; row++) {
-        for (let col = 0; col < 8; col++) {
-          if (row === 1 && (col === 3 || col === 4)) continue; // 중앙 현관 자리
-          const wx = bx + 12 + col * 32;
-          const wy = by + 11 + row * 26;
-          const litOn = isLit && ((col + row) % 3 !== 0 || ti.phase === "evening");
-          ctx.fillStyle = litOn ? "#FFE28A" : (ti.phase === "night" ? "#3B4A6B" : "#9FD1EE");
-          ctx.fillRect(wx, wy, 22, 16);
-          ctx.strokeStyle = line;
-          ctx.lineWidth = 1.2;
-          ctx.strokeRect(wx, wy, 22, 16);
-        }
-      }
-
-      // 현관 출입구 + 학교 간판
-      ctx.fillStyle = ti.phase === "night" ? "#4F5A73" : "#EAD9C5";
-      ctx.fillRect(bx + 109, by + 35, 60, 39);
-      ctx.fillStyle = isLit ? "#FFE599" : "#6D93B0";
-      ctx.fillRect(bx + 123, by + 48, 32, 26);
-      ctx.fillStyle = "#5A4638";
-      ctx.fillRect(bx + 106, by + 30, 66, 13);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.font = "bold 8px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const shortSchool = (config.schoolName || "고등학교").slice(0, 7);
-      ctx.fillText(shortSchool, bx + 139, by + 36.5);
-
-      // 가로수 (좌/우)
-      const treeLeaf = ti.phase === "night" ? "#26473F" : (ti.phase === "evening" ? "#4F7356" : "#5DAE6E");
-      for (const tx of [34, 376, 492]) {
-        ctx.fillStyle = "#6E4F3A";
-        ctx.fillRect(tx - 3, 146, 6, 22);
-        oval(tx, 138, 16, 14, treeLeaf, null);
-      }
-    }
-
-    // 이징 함수 (부드럽고 차분한 움직임)
-    function easeInOutQuad(t) {
-      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    }
-
-    // 운동장(축구) + 농구장(농구) 배경 (차분하고 디테일한 연출)
-    function drawCampusFields(ti) {
-      const isNight = ti.phase === "night";
-
-      // 1) 운동장 잔디 (은은한 스트라이프 패턴)
-      const grassBase = isNight ? "#284635" : (ti.phase === "evening" ? "#68995E" : "#7AC267");
-      const grassStripe = isNight ? "#2E503D" : (ti.phase === "evening" ? "#71A367" : "#84CC71");
-      ctx.fillStyle = grassBase;
-      ctx.fillRect(0, 166, 342, 74);
-      ctx.fillStyle = grassStripe;
-      for (let gx = 0; gx < 342; gx += 42) {
-        ctx.fillRect(gx, 166, 21, 74);
-      }
-
-      // 축구장 라인
-      ctx.strokeStyle = isNight ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.72)";
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(20, 174, 300, 58);
-      ctx.beginPath(); ctx.moveTo(170, 174); ctx.lineTo(170, 232); ctx.stroke();
-      ctx.beginPath(); ctx.arc(170, 203, 14, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeRect(20, 189, 26, 28);
-      ctx.strokeRect(294, 189, 26, 28);
-
-      // 축구 골대 + 그물 디테일 (좌/우)
-      function drawSoccerGoal(gx, gw, isLeft) {
-        ctx.fillStyle = "rgba(255,255,255,0.16)";
-        ctx.fillRect(gx, 187, gw, 30);
-        ctx.strokeStyle = "rgba(255,255,255,0.45)";
-        ctx.lineWidth = 0.7;
-        for (let nx = gx + 3; nx < gx + gw; nx += 3) {
-          ctx.beginPath(); ctx.moveTo(nx, 187); ctx.lineTo(nx, 217); ctx.stroke();
-        }
-        for (let ny = 192; ny < 217; ny += 5) {
-          ctx.beginPath(); ctx.moveTo(gx, ny); ctx.lineTo(gx + gw, ny); ctx.stroke();
-        }
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(gx, 187, gw, 30);
-      }
-      drawSoccerGoal(9, 11, true);
-      drawSoccerGoal(320, 11, false);
-
-      // 차분한 축구 패스 사이클 (약 9초 / 270프레임)
-      const sCycle = (tick % 270) / 270;
-      const leftX = 112;
-      const rightX = 228;
-      let sBallX = leftX + 14;
-      let sBallLift = 0;
-      let leftKick = 0;
-      let rightKick = 0;
-
-      if (sCycle < 0.16) {
-        // 왼쪽 학생이 공 잡고 준비
-        sBallX = leftX + 13;
-      } else if (sCycle < 0.44) {
-        // 오른쪽으로 부드럽게 패스
-        const t = (sCycle - 0.16) / 0.28;
-        sBallX = (leftX + 13) + easeInOutQuad(t) * ((rightX - 13) - (leftX + 13));
-        sBallLift = Math.sin(t * Math.PI) * 5;
-        if (t < 0.35) leftKick = Math.sin((t / 0.35) * Math.PI);
-      } else if (sCycle < 0.64) {
-        // 오른쪽 학생이 받아서 잠깐 멈춤
-        sBallX = rightX - 13;
-      } else if (sCycle < 0.92) {
-        // 왼쪽으로 부드럽게 리턴 패스
-        const t = (sCycle - 0.64) / 0.28;
-        sBallX = (rightX - 13) - easeInOutQuad(t) * ((rightX - 13) - (leftX + 13));
-        sBallLift = Math.sin(t * Math.PI) * 5;
-        if (t < 0.35) rightKick = Math.sin((t / 0.35) * Math.PI);
-      } else {
-        sBallX = leftX + 13;
-      }
-
-      // 골키퍼 (조용히 좌우로 가볍게 흔들림)
-      drawDetailedPlayer({
-        x: 34, y: 204, jersey: "#22C55E", shorts: "#14532D", hair: "#2B221F",
-        facing: 1, num: "1", pose: "keeper", breath: Math.sin(tick * 0.06) * 0.9
-      });
-      // 패스하는 남학생 2명
-      drawDetailedPlayer({
-        x: leftX, y: 206, jersey: "#3B82F6", shorts: "#1E3A8A", hair: "#2C221E",
-        facing: 1, num: "7", pose: "soccer", kick: leftKick, breath: Math.sin(tick * 0.07) * 0.8
-      });
-      drawDetailedPlayer({
-        x: rightX, y: 206, jersey: "#EF4444", shorts: "#7F1D1D", hair: "#3B2820",
-        facing: -1, num: "10", pose: "soccer", kick: rightKick, breath: Math.sin(tick * 0.07 + 1.4) * 0.8
-      });
-
-      // 축구공 (그림자 + 오각형 패턴)
-      const sBallY = 214 - sBallLift;
-      oval(sBallX, 215.5, 4.2, 1.5, "rgba(0,0,0,0.22)", null);
-      oval(sBallX, sBallY, 3.8, 3.8, "#FFFFFF", "#2A2A2A", 1);
-      ctx.fillStyle = "#2A2A2A";
-      ctx.beginPath(); ctx.arc(sBallX, sBallY, 1.3, 0, Math.PI * 2); ctx.fill();
-
-      // 2) 농구장 (우측: 342~520)
-      ctx.fillStyle = isNight ? "#5B4039" : "#D48060";
-      ctx.fillRect(342, 166, 178, 74);
-      ctx.fillStyle = isNight ? "#2B405E" : "#4A7FB5";
-      ctx.fillRect(352, 174, 158, 58);
-
-      // 농구장 라인 + 페인트존
-      ctx.strokeStyle = isNight ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.8)";
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(352, 174, 158, 58);
-      ctx.fillStyle = isNight ? "rgba(255, 130, 80, 0.25)" : "rgba(255, 130, 80, 0.35)";
-      ctx.fillRect(468, 190, 42, 26);
-      ctx.strokeRect(468, 190, 42, 26);
-      ctx.beginPath();
-      ctx.arc(478, 203, 25, Math.PI * 0.52, Math.PI * 1.48);
-      ctx.stroke();
-
-      // 농구 골대 + 백보드 + 그물망
-      ctx.strokeStyle = "#CBD5E1";
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(506, 210); ctx.lineTo(506, 150); ctx.stroke();
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(496, 146, 12, 18);
-      ctx.strokeStyle = "#E11D48";
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(496, 146, 12, 18);
-      ctx.strokeRect(499, 154, 6, 6);
-
-      // 농구 사이클 계산 (차분한 약 8초 / 240프레임)
-      const bCycle = (tick % 240) / 240;
-      const shooterX = 414;
-      const defenderX = 452;
-      let bbX = shooterX + 10;
-      let bbY = 209;
-      let shootArm = 0;
-      let defendJump = 0;
-      let netSwish = 0;
-
-      if (bCycle < 0.34) {
-        // 여유롭게 천천히 2번 드리블
-        const dPhase = (bCycle / 0.34) * 2;
-        const bounce = Math.abs(Math.sin(dPhase * Math.PI));
-        bbX = shooterX + 10;
-        bbY = 211 - bounce * 11;
-      } else if (bCycle < 0.44) {
-        // 슛 준비 자세
-        bbX = shooterX + 7;
-        bbY = 194;
-        shootArm = 0.65;
-      } else if (bCycle < 0.72) {
-        // 높은 포물선으로 부드럽게 슛!
-        const t = (bCycle - 0.44) / 0.28;
-        bbX = (shooterX + 7) + t * (491 - (shooterX + 7));
-        bbY = 192 - Math.sin(t * Math.PI) * 56 + t * (163 - 192);
-        shootArm = Math.max(0, 1 - t * 1.4);
-        if (t > 0.2 && t < 0.7) defendJump = Math.sin(((t - 0.2) / 0.5) * Math.PI) * 4;
-      } else if (bCycle < 0.84) {
-        // 림 통과 후 그물 출렁 + 바닥으로 안착
-        const t = (bCycle - 0.72) / 0.12;
-        bbX = 491;
-        bbY = 163 + easeInOutQuad(t) * 48;
-        netSwish = Math.sin(t * Math.PI) * 2.5;
-      } else {
-        // 공이 바닥에 살짝 멈춤
-        bbX = 491 - ((bCycle - 0.84) / 0.16) * 8;
-        bbY = 211;
-      }
-
-      // 농구 림 + 그물
-      ctx.strokeStyle = "rgba(255,255,255,0.85)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(486, 162); ctx.lineTo(488 + netSwish, 171);
-      ctx.moveTo(491, 162); ctx.lineTo(491 + netSwish * 0.6, 172);
-      ctx.moveTo(496, 162); ctx.lineTo(494 + netSwish * 0.3, 171);
-      ctx.moveTo(487 + netSwish * 0.5, 167); ctx.lineTo(495 + netSwish * 0.5, 167);
-      ctx.stroke();
-      ctx.strokeStyle = "#FF6B35";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.moveTo(485, 162); ctx.lineTo(497, 162); ctx.stroke();
-
-      // 농구하는 학생 2명 (디테일 버전)
-      drawDetailedPlayer({
-        x: shooterX, y: 205, jersey: "#F59E0B", shorts: "#78350F", hair: "#2C221E",
-        facing: 1, num: "23", pose: "shoot", shootArm, breath: Math.sin(tick * 0.065) * 0.8
-      });
-      drawDetailedPlayer({
-        x: defenderX, y: 205 - defendJump, jersey: "#10B981", shorts: "#064E3B", hair: "#3D2B24",
-        facing: -1, num: "11", pose: "defend", defendJump, breath: Math.sin(tick * 0.065 + 1.2) * 0.8
-      });
-
-      // 농구공 (그림자 + 줄무늬)
-      const bbShadowAlpha = Math.max(0.08, 0.25 - (211 - bbY) / 220);
-      oval(bbX, 214.5, 4.2, 1.4, `rgba(0,0,0,${bbShadowAlpha})`, null);
-      oval(bbX, bbY, 4, 4, "#F97316", "#7C2D12", 1);
-      ctx.strokeStyle = "#7C2D12";
-      ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.moveTo(bbX - 3.6, bbY); ctx.lineTo(bbX + 3.6, bbY);
-      ctx.stroke();
-
-      // 야간/저녁 코트 가로등 불빛
-      if (isNight || ti.phase === "evening") {
-        const gAlpha = isNight ? 0.2 : 0.1;
-        for (const lx of [170, 440]) {
-          const lg = ctx.createRadialGradient(lx, 175, 10, lx, 195, 120);
-          lg.addColorStop(0, `rgba(255, 240, 180, ${gAlpha})`);
-          lg.addColorStop(1, "rgba(255, 240, 180, 0)");
-          ctx.fillStyle = lg;
-          ctx.fillRect(lx - 120, 100, 240, 145);
-        }
-      }
-    }
-
-    // 디테일한 배경 학생 캐릭터 (유니폼/머리/팔/신발/등번호)
-    function drawDetailedPlayer({ x, y, jersey, shorts, hair, facing = 1, num = "", pose = "soccer", kick = 0, shootArm = 0, defendJump = 0, breath = 0 }) {
-      const skin = "#FCD9B6";
-      const line = "#3B2B20";
-      const by = y + breath;
-
-      // 바닥 그림자
-      oval(x, y + 11.5, 7, 2.2, "rgba(0,0,0,0.2)", null);
-
-      // 다리 + 운동화
-      ctx.lineCap = "round";
-      const frontLegExt = pose === "soccer" ? kick * 6.5 * facing : 0;
-      const backLegX = x - 2.3 * facing;
-      const frontLegX = x + 2.3 * facing;
-
-      // 뒷다리
-      ctx.strokeStyle = skin;
-      ctx.lineWidth = 2.8;
-      ctx.beginPath(); ctx.moveTo(backLegX, by + 2.5); ctx.lineTo(backLegX - facing * 1, by + 9.5); ctx.stroke();
-      oval(backLegX - facing * 1, by + 10.5, 2.6, 1.5, "#FFFFFF", line, 0.8);
-
-      // 앞다리 (킥 모션 반영)
-      ctx.beginPath(); ctx.moveTo(frontLegX, by + 2.5); ctx.lineTo(frontLegX + frontLegExt, by + 9.5 - kick * 2); ctx.stroke();
-      oval(frontLegX + frontLegExt, by + 10.5 - kick * 2, 2.6, 1.5, "#FFFFFF", line, 0.8);
-
-      // 반바지
-      ctx.fillStyle = shorts;
-      ctx.fillRect(x - 4.8, by + 0.5, 9.6, 4.2);
-
-      // 상의 유니폼 + 흰색 포인트 라인
-      drawRoundRect(x - 5.2, by - 9, 10.4, 10.2, 2.4, jersey, line, 1);
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.fillRect(x - 5, by - 6.8, 10, 1.2);
-      if (num) {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "bold 5.5px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(num, x, by - 2.5);
-      }
-
-      // 팔 포즈
-      ctx.strokeStyle = skin;
-      ctx.lineWidth = 2.3;
-      if (pose === "shoot") {
-        // 슛 올리는 팔
-        ctx.beginPath();
-        ctx.moveTo(x + 4 * facing, by - 7.5);
-        ctx.lineTo(x + (7 - shootArm * 2) * facing, by - 6 - shootArm * 10);
-        ctx.stroke();
-      } else if (pose === "defend" || pose === "keeper") {
-        const up = pose === "defend" ? 6 + defendJump * 0.4 : 4;
-        ctx.beginPath();
-        ctx.moveTo(x - 4.5, by - 7.5); ctx.lineTo(x - 7.5, by - 7.5 - up);
-        ctx.moveTo(x + 4.5, by - 7.5); ctx.lineTo(x + 7.5, by - 7.5 - up);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(x - 4.8, by - 7.5); ctx.lineTo(x - 6.5, by - 1.5);
-        ctx.moveTo(x + 4.8, by - 7.5); ctx.lineTo(x + 6.8, by - 2.2 - kick * 2);
-        ctx.stroke();
-      }
-
-      // 머리 + 머리카락 + 눈
-      oval(x, by - 13.8, 4.8, 4.6, skin, line, 1);
-      ctx.beginPath();
-      ctx.arc(x, by - 14.4, 5, Math.PI, Math.PI * 2);
-      ctx.fillStyle = hair;
-      ctx.fill();
-      ctx.fillStyle = "#2D1F18";
-      ctx.beginPath();
-      ctx.arc(x + facing * 1.8, by - 13.5, 0.8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 앞쪽 산책길 & 0%~100% 표지판
-    function drawForegroundPath(ti, ratio) {
-      const isNight = ti.phase === "night";
-      ctx.fillStyle = isNight ? "#394257" : "#F3DEC0";
-      ctx.fillRect(0, 240, W, 70);
-      ctx.fillStyle = isNight ? "#4D5873" : "#E4C8A1";
-      ctx.fillRect(0, 240, W, 3);
-      ctx.fillRect(0, 286, W, 3);
-      ctx.fillStyle = isNight ? "#2A3245" : "#C9E0AE";
-      ctx.fillRect(0, 289, W, 21);
-
-      // 0% 출발 표지판 (왼쪽 출발)
-      ctx.fillStyle = "#8D6E63";
-      ctx.fillRect(36, 224, 5, 36);
-      drawRoundRect(14, 198, 49, 28, 6, "#FFFFFF", "#8D6E63", 2);
-      ctx.fillStyle = "#FF7F50";
-      ctx.font = "bold 10px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("0%", 38.5, 207);
-      ctx.fillStyle = "#7E6655";
-      ctx.font = "bold 9px sans-serif";
-      ctx.fillText(`${config.startMonth}/${config.startDay}`, 38.5, 219);
-
-      // 100% 졸업 아치 (오른쪽 골인)
-      ctx.fillStyle = "#8D6E63";
-      ctx.fillRect(462, 202, 6, 58);
-      ctx.fillRect(496, 202, 6, 58);
-      ctx.beginPath();
-      ctx.arc(482, 203, 19, Math.PI, 0);
-      ctx.strokeStyle = "#FFB703";
-      ctx.lineWidth = 5;
-      ctx.stroke();
-      ctx.font = "17px sans-serif";
-      ctx.fillText("🎓", 482, 193);
-      ctx.fillStyle = "#E65100";
-      ctx.font = "bold 10px sans-serif";
-      ctx.fillText("100%", 482, 216);
-
-      // 지나온 진행 점선 (왼쪽 → 오른쪽)
-      const targetX = 76 + ratio * 372;
-      ctx.strokeStyle = config.calcMode === "full" ? "#6E9B7B" : "#FFB703";
-      ctx.lineWidth = 4;
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath();
-      ctx.moveTo(54, 274);
-      ctx.lineTo(Math.max(54, targetX - 24), 274);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // 남학생 & 여학생 캐릭터
-    function drawStudent(cx, cy, isGirl, hasCap, strideSign) {
-      const stride = Math.sin(tick * 0.22) * 5 * strideSign;
-      const arm = Math.sin(tick * 0.22 + Math.PI) * 5 * strideSign;
-      const skin = "#FFE0C4";
-      const line = "#4A3525";
-      const blazer = isGirl ? "#3B4A73" : "#2E3B5C";
-      const shirt = "#FFFFFF";
-      const hair = isGirl ? "#3D2B24" : "#2B221F";
-      const tieColor = isGirl ? "#FF6B81" : "#E05A47";
-
-      // 그림자
-      const shScale = Math.max(0.6, 1 - Math.abs(jumpOffset) / 65);
-      oval(cx, 279, 16 * shScale, 4.5, "rgba(0,0,0,0.18)", null);
-
-      // 다리
-      ctx.strokeStyle = isGirl ? skin : "#334155";
-      ctx.lineWidth = 5.5;
-      ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(cx - 5, cy + 4); ctx.lineTo(cx - 5 - stride, cy + 20); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx + 5, cy + 4); ctx.lineTo(cx + 5 + stride, cy + 20); ctx.stroke();
-      // 양말 & 신발
-      oval(cx - 5 - stride, cy + 21, 4.5, 3, "#FFFFFF", line, 1.2);
-      oval(cx + 5 + stride, cy + 21, 4.5, 3, "#FFFFFF", line, 1.2);
-
-      // 팔
-      ctx.strokeStyle = blazer;
-      ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(cx - 10, cy - 12); ctx.lineTo(cx - 14 - arm * 0.5, cy + 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx + 10, cy - 12); ctx.lineTo(cx + 14 + arm * 0.5, cy + 2); ctx.stroke();
-      oval(cx - 14 - arm * 0.5, cy + 2, 3, 3, skin, null);
-      oval(cx + 14 + arm * 0.5, cy + 2, 3, 3, skin, null);
-
-      // 몸통 (교복 재킷 + 치마/바지)
-      drawRoundRect(cx - 12, cy - 16, 24, 21, 6, blazer, line, 1.6);
-      if (isGirl) {
-        // 체크 주름치마
-        ctx.beginPath();
-        ctx.moveTo(cx - 11, cy + 2);
-        ctx.lineTo(cx + 11, cy + 2);
-        ctx.lineTo(cx + 15, cy + 12);
-        ctx.lineTo(cx - 15, cy + 12);
-        ctx.closePath();
-        ctx.fillStyle = "#5B6FA3";
-        ctx.fill();
-        ctx.strokeStyle = line;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = "#334155";
-        ctx.fillRect(cx - 11, cy + 2, 22, 8);
-      }
-
-      // 셔츠 V넥 & 리본/넥타이
-      ctx.beginPath();
-      ctx.moveTo(cx - 5, cy - 16);
-      ctx.lineTo(cx + 5, cy - 16);
-      ctx.lineTo(cx, cy - 7);
-      ctx.closePath();
-      ctx.fillStyle = shirt;
-      ctx.fill();
-      if (isGirl) {
-        oval(cx - 3, cy - 12, 3, 2, tieColor, null);
-        oval(cx + 3, cy - 12, 3, 2, tieColor, null);
-      } else {
-        ctx.fillStyle = tieColor;
-        ctx.beginPath();
-        ctx.moveTo(cx - 2, cy - 14);
-        ctx.lineTo(cx + 2, cy - 14);
-        ctx.lineTo(cx + 3, cy - 5);
-        ctx.lineTo(cx, cy - 2);
-        ctx.lineTo(cx - 3, cy - 5);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // 머리
-      const hy = cy - 31;
-      if (isGirl) {
-        // 긴 뒷머리
-        oval(cx, hy + 4, 17, 17, hair, null);
-      }
-      oval(cx, hy, 15, 14, skin, line, 1.6);
-
-      // 앞머리
-      ctx.beginPath();
-      ctx.arc(cx, hy - 2, 15.2, Math.PI, Math.PI * 2);
-      ctx.fillStyle = hair;
-      ctx.fill();
-      // 옆머리
-      if (isGirl) {
-        oval(cx - 13, hy + 2, 4, 8, hair, null);
-        oval(cx + 13, hy + 2, 4, 8, hair, null);
-      }
-
-      // 볼터치
-      oval(cx - 8, hy + 4, 3.2, 2, "#FFA8B3", null);
-      oval(cx + 8, hy + 4, 3.2, 2, "#FFA8B3", null);
-
-      // 눈
-      if (happyTimer > 0) {
-        ctx.strokeStyle = line;
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(cx - 5, hy + 1, 3.2, Math.PI, 0); ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx + 5, hy + 1, 3.2, Math.PI, 0); ctx.stroke();
-      } else if (isBlinking) {
-        ctx.strokeStyle = line;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(cx - 8, hy + 1); ctx.lineTo(cx - 2, hy + 1);
-        ctx.moveTo(cx + 2, hy + 1); ctx.lineTo(cx + 8, hy + 1);
-        ctx.stroke();
-      } else {
-        oval(cx - 5, hy + 0.5, 2.3, 2.6, "#2D1F18", null);
-        oval(cx + 5, hy + 0.5, 2.3, 2.6, "#2D1F18", null);
-        oval(cx - 5.6, hy - 0.5, 0.9, 0.9, "#FFFFFF", null);
-        oval(cx + 4.4, hy - 0.5, 0.9, 0.9, "#FFFFFF", null);
-      }
-
-      // 미소
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(cx, hy + 4.5, 3.5, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-
-      // 80% 이상 학사모 착용!
-      if (hasCap) {
-        ctx.beginPath();
-        ctx.moveTo(cx - 17, hy - 12);
-        ctx.lineTo(cx, hy - 20);
-        ctx.lineTo(cx + 17, hy - 12);
-        ctx.lineTo(cx, hy - 6);
-        ctx.closePath();
-        ctx.fillStyle = "#1E293B";
-        ctx.fill();
-        ctx.strokeStyle = "#0F172A";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        const swing = Math.sin(tick * 0.18) * 2.5;
-        ctx.beginPath();
-        ctx.moveTo(cx, hy - 13);
-        ctx.lineTo(cx + 13, hy - 9);
-        ctx.lineTo(cx + 14 + swing, hy - 1);
-        ctx.strokeStyle = "#FFD166";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        oval(cx + 14 + swing, hy, 2.2, 2, "#FFB703", null);
-      }
-    }
-
-    function animate() {
-      tick++;
-
-      if (jumpOffset < 0 || jumpVel < 0) {
-        jumpOffset += jumpVel;
-        jumpVel += 0.88;
-        if (jumpOffset >= 0) { jumpOffset = 0; jumpVel = 0; }
-      }
-
-      blinkTimer--;
-      if (blinkTimer <= 0) {
-        isBlinking = true;
-        if (blinkTimer <= -6) {
-          isBlinking = false;
-          blinkTimer = 55 + Math.floor(Math.random() * 55);
-        }
-      }
-
-      if (happyTimer > 0) happyTimer--;
-      if (speechTimer > 0) {
-        speechTimer--;
-        if (speechTimer === 0) speechText = "";
-      }
-
-      for (const cl of clouds) {
-        cl.x += cl.speed;
-        if (cl.x > W + 50) cl.x = -50;
-      }
-
-      particles = particles.filter(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.12;
-        p.life--;
-        return p.life > 0;
-      });
-
-      const info = computeProgress();
-      const ti = getActiveTimeInfo();
-
-      if (info.percent >= 100 && tick % 28 === 0 && confetti.length < 75) {
-        spawnConfetti(10);
-      }
-      confetti = confetti.filter(cf => {
-        cf.x += cf.vx + Math.sin(tick * 0.1 + cf.phase) * 0.8;
-        cf.y += cf.vy;
-        return cf.y < H + 12;
-      });
-
-      // 주기적으로 KST 배지 갱신
-      if (tick % 180 === 0) {
-        document.getElementById("kstBadge").textContent = `${ti.isAuto ? "KST" : "미리보기"} ${ti.label} · ${ti.phaseKo}`;
-        applyBodyTheme(ti.phase);
-      }
-
-      // Draw Scene
-      ctx.clearRect(0, 0, W, H);
-      drawSky(ti);
-      drawSchoolBuilding(ti);
-      drawCampusFields(ti);
-      drawForegroundPath(ti, info.ratio);
-
-      // Main Boy & Girl Students walking along path (왼쪽 0% → 오른쪽 100%)
-      const centerX = 82 + info.ratio * 356;
-      const bob = Math.abs(Math.sin(tick * 0.11)) * 3.5;
-      const baseY = 256 - bob + jumpOffset;
-      const hasCap = info.percent >= 80;
-
-      drawStudent(centerX - 18, baseY, false, hasCap, 1);
-      drawStudent(centerX + 18, baseY, true, hasCap, -1);
-
-      // 말풍선
-      if (speechText) {
-        ctx.font = "bold 12px sans-serif";
-        const tw = Math.max(134, ctx.measureText(speechText).width + 26);
-        const bx = Math.max(tw / 2 + 10, Math.min(W - tw / 2 - 10, centerX));
-        const by = baseY - 72;
-        drawRoundRect(bx - tw / 2, by - 17, tw, 32, 12, "#FFFFFF", "#FF7F50", 2);
-        ctx.beginPath();
-        ctx.moveTo(centerX - 6, by + 14);
-        ctx.lineTo(centerX + 6, by + 14);
-        ctx.lineTo(centerX, by + 24);
-        ctx.closePath();
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fill();
-        ctx.strokeStyle = "#FF7F50";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(centerX - 6, by + 11, 12, 5);
-        ctx.fillStyle = "#4A3525";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(speechText, bx, by - 1);
-      }
-
-      // 클릭 파티클
-      for (const p of particles) {
-        ctx.fillStyle = p.color;
-        ctx.font = `${p.size}px sans-serif`;
-        ctx.fillText(p.symbol, p.x, p.y);
-      }
-
-      // 졸업 색종이 폭죽
-      for (const cf of confetti) {
-        ctx.fillStyle = cf.color;
-        ctx.fillRect(cf.x, cf.y, cf.w, cf.h);
-      }
-
-      requestAnimationFrame(animate);
-    }
-
-    // Events
-    canvas.addEventListener("pointerdown", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * W;
-      const y = ((e.clientY - rect.top) / rect.height) * H;
-      triggerReaction(x, y);
-    });
-
-    document.getElementById("cheerBtn").addEventListener("click", () => {
-      const info = computeProgress();
-      triggerReaction(82 + info.ratio * 356, 210);
-    });
-
-    document.getElementById("partyBtn").addEventListener("click", (e) => {
-      previewParty = !previewParty;
-      const btn = e.currentTarget;
-      if (previewParty) {
-        btn.textContent = "↩ 현재 날짜로";
-        btn.classList.add("active");
-        speechText = PARTY_LINES[Math.floor(Math.random() * PARTY_LINES.length)];
-        speechTimer = 120;
-        jumpVel = -10.2;
-        happyTimer = 70;
-        spawnConfetti(58);
-        playCuteSound(true);
-      } else {
-        btn.textContent = "🎉 졸업 미리보기";
-        btn.classList.remove("active");
-        confetti = [];
-        speechText = "";
-        speechTimer = 0;
-      }
-      renderUI();
-    });
-
-    document.getElementById("timePills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tpill");
-      if (!btn) return;
-      timeOverride = btn.dataset.time;
-      document.querySelectorAll(".tpill").forEach(b => b.classList.toggle("active", b === btn));
-      renderUI();
-    });
-
-    document.getElementById("modeYearBtn").addEventListener("click", () => {
-      if (config.calcMode !== "year") {
-        config.calcMode = "year";
-        saveConfig(config);
-        renderUI();
-      }
-    });
-    document.getElementById("modeFullBtn").addEventListener("click", () => {
-      if (config.calcMode !== "full") {
-        config.calcMode = "full";
-        saveConfig(config);
-        renderUI();
-      }
-    });
-
-    document.getElementById("soundBtn").addEventListener("click", (e) => {
-      soundEnabled = !soundEnabled;
-      e.currentTarget.textContent = soundEnabled ? "🔊 효과음 켜짐" : "🔇 효과음 꺼짐";
-      if (soundEnabled) playCuteSound(false);
-    });
-
-    // Settings Modal
-    const settingsModal = document.getElementById("settingsModal");
-    const schoolInput = document.getElementById("schoolInput");
-    const startMonthSelect = document.getElementById("startMonthSelect");
-    const startDaySelect = document.getElementById("startDaySelect");
-    const gradDateInput = document.getElementById("gradDateInput");
-    const modalError = document.getElementById("modalError");
-    let tempGrade = config.currentGrade;
-
-    for (let m = 1; m <= 12; m++) {
-      const opt = document.createElement("option");
-      opt.value = String(m); opt.textContent = `${m}월`;
-      startMonthSelect.appendChild(opt);
-    }
-    for (let d = 1; d <= 31; d++) {
-      const opt = document.createElement("option");
-      opt.value = String(d); opt.textContent = `${d}일`;
-      startDaySelect.appendChild(opt);
-    }
-
-    function syncGradePills() {
-      document.querySelectorAll(".grade-pill").forEach(btn => {
-        btn.classList.toggle("selected", Number(btn.dataset.grade) === tempGrade);
-      });
-    }
-
-    document.getElementById("gradePills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".grade-pill");
-      if (!btn) return;
-      tempGrade = Number(btn.dataset.grade);
-      syncGradePills();
-      const sm = Number(startMonthSelect.value);
-      const sd = Number(startDaySelect.value);
-      const sy = getCurrentSchoolYear(getLocalTodayKST(), sm, sd);
-      const targetYear = sy + 1 + Math.max(0, 3 - tempGrade);
-      const cur = parseIsoDate(gradDateInput.value);
-      const mm = cur ? String(cur.getMonth() + 1).padStart(2, "0") : "02";
-      const dd = cur ? String(cur.getDate()).padStart(2, "0") : "05";
-      gradDateInput.value = `${targetYear}-${mm}-${dd}`;
-    });
-
-    document.getElementById("openSettingsBtn").addEventListener("click", () => {
-      tempGrade = config.currentGrade;
-      schoolInput.value = config.schoolName;
-      startMonthSelect.value = String(config.startMonth);
-      startDaySelect.value = String(config.startDay);
-      gradDateInput.value = config.gradDate;
-      modalError.textContent = "";
-      syncGradePills();
-      settingsModal.classList.add("open");
-    });
-
-    document.getElementById("cancelSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
-    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
-
-    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
-      const newSm = Number(startMonthSelect.value);
-      const newSd = Number(startDaySelect.value);
-      const checkOpen = new Date(2026, newSm - 1, newSd);
-      if (checkOpen.getMonth() !== newSm - 1 || checkOpen.getDate() !== newSd) {
-        modalError.textContent = "올바른 개학일을 선택해주세요.";
-        return;
-      }
-      const newGrad = parseIsoDate(gradDateInput.value);
-      if (!newGrad) {
-        modalError.textContent = "올바른 졸업식 날짜를 선택해주세요.";
-        return;
-      }
-      const newStart = getStartDate(tempGrade, config.calcMode, newSm, newSd, getLocalTodayKST());
-      if (newGrad <= newStart) {
-        modalError.textContent = `졸업식은 시작일(${formatIso(newStart)}) 이후여야 합니다.`;
-        return;
-      }
-
-      config = {
-        schoolName: schoolInput.value.trim() || "우리 고등학교",
-        currentGrade: tempGrade,
-        startMonth: newSm,
-        startDay: newSd,
-        gradDate: formatIso(newGrad),
-        calcMode: config.calcMode
-      };
-      previewParty = false;
-      document.getElementById("partyBtn").textContent = "🎉 졸업 미리보기";
-      document.getElementById("partyBtn").classList.remove("active");
-      confetti = [];
-      saveConfig(config);
-      renderUI();
-      settingsModal.classList.remove("open");
-      speechText = `${tempGrade}학년 설정 저장 완료!`;
-      speechTimer = 90;
-      jumpVel = -8;
-      showToast("설정이 저장되었어요!");
-    });
-
-    // Guide Modal
-    const guideModal = document.getElementById("guideModal");
-    document.getElementById("guideBtn").addEventListener("click", () => guideModal.classList.add("open"));
-    document.getElementById("closeGuideBtn").addEventListener("click", () => guideModal.classList.remove("open"));
-    guideModal.addEventListener("click", (e) => { if (e.target === guideModal) guideModal.classList.remove("open"); });
-
-    renderUI();
-    requestAnimationFrame(animate);
+      boot();
+    })();
   </script>
 </body>
 </html>
