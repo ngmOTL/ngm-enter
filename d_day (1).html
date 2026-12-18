@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>졸업까지 D-Day!</title>
+  <meta name="theme-color" content="#FFF8EE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="졸업D-Day" />
+  <style>
+    :root {
+      --bg: #FFF8EE;
+      --card: #FFFFFF;
+      --border: #F0DEC8;
+      --text: #3F3026;
+      --sub: #7E6655;
+      --accent: #FF7F50;
+      --accent-dark: #E56338;
+      --amber: #FFB703;
+      --green: #6E9B7B;
+      --bar-bg: #F2E4D4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 26px;
+      transition: background 0.6s ease, color 0.4s ease;
+    }
+
+    body.theme-dawn { --bg: #F3EEF9; --border: #D9CEE8; }
+    body.theme-day { --bg: #FFF8EE; --border: #F0DEC8; }
+    body.theme-evening { --bg: #FCEEE6; --border: #EBCDBB; }
+    body.theme-night { --bg: #1E2438; --border: #364161; --text: #F2F4FB; --sub: #B7C0DA; --card: #272F47; --bar-bg: #394362; }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header {
+      padding: 2px 4px 0;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .school-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .mini-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .grade-badge {
+      background: var(--green);
+      color: #fff;
+    }
+    .time-badge {
+      background: rgba(255, 183, 3, 0.2);
+      color: var(--text);
+      border: 1px solid rgba(255, 183, 3, 0.45);
+      font-variant-numeric: tabular-nums;
+    }
+    .header-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+    .dday {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+    .percent-pill {
+      background: var(--amber);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 12px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Stage */
+    .stage-wrap {
+      background: var(--border);
+      padding: 3px;
+      border-radius: 20px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+      transition: background 0.5s ease;
+    }
+    canvas#scene {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 520 / 310;
+      border-radius: 17px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Time preview pills */
+    .time-pills {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tpill {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--sub);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tpill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Progress Card */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      transition: background 0.5s ease, border-color 0.5s ease;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .mode-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--bar-bg);
+      color: var(--sub);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .mode-btn:active { transform: scale(0.97); }
+    .mode-btn.active-year { background: var(--amber); color: #fff; }
+    .mode-btn.active-full { background: var(--green); color: #fff; }
+
+    .milestone-msg {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 9px;
+      color: var(--text);
+    }
+
+    .bar-track {
+      position: relative;
+      height: 28px;
+      background: var(--bar-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--amber);
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+      position: relative;
+    }
+    .bar-fill::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 5px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .bar-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #2B2118;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+    }
+
+    .date-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--sub);
+      gap: 6px;
+    }
+    .date-row .today {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .detail-text {
+      text-align: center;
+      margin-top: 7px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 13px;
+      padding: 11px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-soft { background: #FFE8C2; color: #4A3525; }
+    .btn-sky { background: #DCEEFF; color: #2C3E50; }
+    .btn-sky.active { background: #FFD6D6; color: #7B241C; }
+
+    .sub-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .link-btn {
+      background: transparent;
+      border: 1.5px dashed var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sub);
+      cursor: pointer;
+    }
+    .link-btn:active { transform: scale(0.97); }
+
+    .tip {
+      text-align: center;
+      font-size: 11px;
+      color: var(--sub);
+      line-height: 1.45;
+      opacity: 0.9;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 28, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: #FFF8EE;
+      color: #4A3525;
+      border: 2px solid #F0DEC8;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+    .modal h2 {
+      font-size: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .field input[type="text"],
+    .field input[type="date"],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #DECBB5;
+      background: #fff;
+      font-size: 14px;
+      color: #4A3525;
+      outline: none;
+    }
+    .inline-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grade-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grade-pill {
+      border: 1.5px solid #DECBB5;
+      background: #fff;
+      border-radius: 10px;
+      padding: 9px 6px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #7E6655;
+      cursor: pointer;
+    }
+    .grade-pill.selected {
+      background: #6E9B7B;
+      border-color: #6E9B7B;
+      color: #fff;
+    }
+    .modal-note {
+      font-size: 11px;
+      color: #7E6655;
+      background: #FFF2DF;
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .modal-error {
+      color: #D64545;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+      min-height: 16px;
+    }
+    .guide-list {
+      font-size: 12.5px;
+      line-height: 1.6;
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1.5px solid #F0DEC8;
+      margin-bottom: 12px;
+    }
+    .guide-list ol { padding-left: 18px; margin-top: 6px; }
+    .guide-list li { margin-bottom: 6px; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(45, 35, 28, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body class="theme-day">
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <span class="school-name" id="schoolLabel">🎓 우리 고등학교 졸업 카운트다운</span>
+        <div class="badges">
+          <span class="mini-badge time-badge" id="kstBadge">KST 11:52 · 낮</span>
+          <span class="mini-badge grade-badge" id="gradeBadge">3학년</span>
+        </div>
+      </div>
+      <div class="header-main">
+        <div class="dday" id="ddayLabel">D-50</div>
+        <div class="percent-pill" id="percentPill">85.29%</div>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <canvas id="scene" width="520" height="310" aria-label="학교 운동장과 농구장을 배경으로 남학생과 여학생이 걸어가는 졸업 카운트다운"></canvas>
+    </div>
+
+    <div class="time-pills" id="timePills">
+      <button type="button" class="tpill active" data-time="auto">🇰🇷 자동(한국시간)</button>
+      <button type="button" class="tpill" data-time="dawn">🌅 새벽</button>
+      <button type="button" class="tpill" data-time="day">☀️ 아침·낮</button>
+      <button type="button" class="tpill" data-time="evening">🌇 저녁</button>
+      <button type="button" class="tpill" data-time="night">🌙 밤</button>
+    </div>
+
+    <section class="card">
+      <div class="mode-switch">
+        <button class="mode-btn active-year" id="modeYearBtn" type="button">📅 올해 기준 (3/2 개학)</button>
+        <button class="mode-btn" id="modeFullBtn" type="button">🏫 3년 전체 기준</button>
+      </div>
+      <div class="milestone-msg" id="milestoneMsg">거의 다 왔어요! 학사모가 보이기 시작해요 🎓</div>
+      <div class="bar-track">
+        <div class="bar-fill" id="barFill"></div>
+        <div class="bar-label" id="barLabel">85.29%</div>
+      </div>
+      <div class="date-row">
+        <span id="startDateLabel">개학(0%): 2026.03.02</span>
+        <span class="today" id="todayLabel">오늘: 2026.12.17</span>
+        <span id="gradDateLabel">졸업(100%): 2027.02.05</span>
+      </div>
+      <div class="detail-text" id="detailText">전체 340일 중 290일 경과 · 졸업까지 50일 남았어요</div>
+    </section>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="openSettingsBtn" type="button">⚙ 학년·졸업 설정</button>
+      <button class="btn btn-soft" id="cheerBtn" type="button">✨ 응원하기</button>
+      <button class="btn btn-sky" id="partyBtn" type="button">🎉 졸업 미리보기</button>
+    </div>
+
+    <div class="sub-actions">
+      <button class="link-btn" id="soundBtn" type="button">🔇 효과음 꺼짐</button>
+      <button class="link-btn" id="guideBtn" type="button">📱 폰 앱으로 추가하기</button>
+    </div>
+
+    <p class="tip" id="tipText">공통 개학일(3월 2일) 자동 저장 · 학생들을 탭하면 점프하고 말해요!</p>
+  </div>
+
+  <!-- 설정 모달 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">내 학교 졸업 설정</h2>
+      <div class="field">
+        <label for="schoolInput">학교 이름</label>
+        <input id="schoolInput" type="text" placeholder="예: 구미고등학교" maxlength="20" />
+      </div>
+      <div class="field">
+        <label>현재 학년</label>
+        <div class="grade-pills" id="gradePills">
+          <button type="button" class="grade-pill" data-grade="1">1학년</button>
+          <button type="button" class="grade-pill" data-grade="2">2학년</button>
+          <button type="button" class="grade-pill" data-grade="3">3학년</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>공통 개학일 (기본 3월 2일)</label>
+        <div class="inline-2">
+          <select id="startMonthSelect"></select>
+          <select id="startDaySelect"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="gradDateInput">졸업식 날짜 (100%)</label>
+        <input id="gradDateInput" type="date" />
+      </div>
+      <div class="modal-note">
+        학년을 바꾸면 졸업 연도가 자동으로 맞춰져요.<br />
+        공통 개학일(기본 3월 2일)부터 지난 날짜만큼 퍼센트가 바로 채워집니다!
+      </div>
+      <div class="modal-error" id="modalError"></div>
+      <div class="modal-btns">
+        <button class="btn btn-primary" id="saveSettingsBtn" type="button">저장하기</button>
+        <button class="btn btn-soft" id="cancelSettingsBtn" type="button">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 홈 화면 추가 안내 모달 -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <h2 id="guideTitle">📱 핸드폰 앱처럼 쓰기</h2>
+      <div class="guide-list">
+        <strong>아이폰 (Safari)</strong>
+        <ol>
+          <li>배포된 링크를 사파리(Safari)로 열기</li>
+          <li>아래 가운데 <strong>공유 버튼(□↑)</strong> 누르기</li>
+          <li><strong>홈 화면에 추가</strong> 선택 후 완료!</li>
+        </ol>
+      </div>
+      <div class="guide-list">
+        <strong>갤럭시 / 안드로이드 (Chrome)</strong>
+        <ol>
+          <li>배포된 링크를 크롬(Chrome)으로 열기</li>
+          <li>오른쪽 위 <strong>점 3개(⋮)</strong> 메뉴 누르기</li>
+          <li><strong>홈 화면에 추가</strong> 또는 <strong>앱 설치</strong> 선택!</li>
+        </ol>
+      </div>
+      <button class="btn btn-primary" id="closeGuideBtn" type="button" style="width:100%;">확인</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "graduation_dday_school_v3";
+    const CHEER_LINES = [
+      "우리 곧 졸업이다! 화이팅!",
+      "오늘 급식 진짜 맛있었다!",
+      "체육시간 축구 한 판 어때?",
+      "농구 3점슛 성공했다!!",
+      "종 치기 1분 전, 심장 뛴다!",
+      "졸업하면 늦잠 실컷 자자!",
+      "다 같이 사진 찍고 가자!",
+      "학사모 각도 잘 나오나?",
+      "힘들어도 조금만 더 버티자!",
+      "오늘도 출석 완료! 최고!"
+    ];
+    const PARTY_LINES = [
+      "졸업 축하해! 꽃길만 걷자!!",
+      "드디어 100%! 그동안 수고했어!",
+      "우리 우정 영원하자!!",
+      "학사모 던져~~ 만세!!"
+    ];
+
+    // 한국 시간(KST) 가져오기
+    function getKSTTime() {
+      try {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Seoul",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).formatToParts(now);
+        const map = {};
+        for (const p of parts) map[p.type] = p.value;
+        const h = Number(map.hour) % 24;
+        const m = Number(map.minute);
+        return {
+          year: Number(map.year),
+          month: Number(map.month),
+          day: Number(map.day),
+          hour: h,
+          minute: m,
+          decimalHour: h + m / 60
+        };
+      } catch (e) {
+        const d = new Date();
+        return {
+          year: d.getFullYear(),
+          month: d.getMonth() + 1,
+          day: d.getDate(),
+          hour: d.getHours(),
+          minute: d.getMinutes(),
+          decimalHour: d.getHours() + d.getMinutes() / 60
+        };
+      }
+    }
+
+    function getLocalTodayKST() {
+      const k = getKSTTime();
+      return new Date(k.year, k.month - 1, k.day);
+    }
+
+    function parseIsoDate(str) {
+      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+      const [y, m, d] = str.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+      return dt;
+    }
+
+    function formatIso(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDot(dt) {
+      return formatIso(dt).replaceAll("-", ".");
+    }
+
+    function diffDays(a, b) {
+      const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+      const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.round((utcA - utcB) / 86400000);
+    }
+
+    function getCurrentSchoolYear(today, startMonth, startDay) {
+      const y = today.getFullYear();
+      const m = today.getMonth() + 1;
+      const d = today.getDate();
+      return (m > startMonth || (m === startMonth && d >= startDay)) ? y : y - 1;
+    }
+
+    function getStartDate(grade, calcMode, startMonth, startDay, today) {
+      const sy = getCurrentSchoolYear(today, startMonth, startDay);
+      const year = calcMode === "full" ? sy - (grade - 1) : sy;
+      return new Date(year, startMonth - 1, startDay);
+    }
+
+    function defaultConfig() {
+      const today = getLocalTodayKST();
+      const sy = getCurrentSchoolYear(today, 3, 2);
+      return {
+        schoolName: "우리 고등학교",
+        currentGrade: 3,
+        startMonth: 3,
+        startDay: 2,
+        gradDate: `${sy + 1}-02-05`,
+        calcMode: "year"
+      };
+    }
+
+    function loadConfig() {
+      const fallback = defaultConfig();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
+          return fallback;
+        }
+        const parsed = JSON.parse(raw);
+        const grade = [1, 2, 3].includes(Number(parsed.currentGrade)) ? Number(parsed.currentGrade) : 3;
+        const sm = Number(parsed.startMonth) >= 1 && Number(parsed.startMonth) <= 12 ? Number(parsed.startMonth) : 3;
+        const sd = Number(parsed.startDay) >= 1 && Number(parsed.startDay) <= 31 ? Number(parsed.startDay) : 2;
+        const grad = parseIsoDate(parsed.gradDate) ? parsed.gradDate : fallback.gradDate;
+        const mode = parsed.calcMode === "full" ? "full" : "year";
+        return {
+          schoolName: (String(parsed.schoolName || "").trim()) || "우리 고등학교",
+          currentGrade: grade,
+          startMonth: sm,
+          startDay: sd,
+          gradDate: grad,
+          calcMode: mode
+        };
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveConfig(cfg) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    // State
+    let config = loadConfig();
+    let previewParty = false;
+    let timeOverride = "auto"; // auto | dawn | day | evening | night
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    // Canvas & Animation State
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const W = 520, H = 310;
+    let tick = 0;
+    let jumpOffset = 0;
+    let jumpVel = 0;
+    let isBlinking = false;
+    let blinkTimer = 55;
+    let happyTimer = 0;
+    let speechText = "";
+    let speechTimer = 0;
+    let particles = [];
+    let confetti = [];
+
+    const clouds = [
+      { x: 65, y: 46, speed: 0.22, scale: 0.95 },
+      { x: 265, y: 34, speed: 0.16, scale: 0.85 },
+      { x: 430, y: 58, speed: 0.2, scale: 0.9 }
+    ];
+
+    const stars = Array.from({ length: 34 }, (_, i) => ({
+      x: (i * 97 + 19) % 508 + 6,
+      y: (i * 53 + 11) % 108 + 8,
+      r: (i % 3 === 0) ? 1.8 : 1.1,
+      phase: i * 0.9
+    }));
+
+    function getActiveTimeInfo() {
+      const kst = getKSTTime();
+      let dh = kst.decimalHour;
+      let label = `${String(kst.hour).padStart(2, "0")}:${String(kst.minute).padStart(2, "0")}`;
+      if (timeOverride === "dawn") { dh = 5.6; label = "05:36"; }
+      else if (timeOverride === "day") { dh = 11.5; label = "11:30"; }
+      else if (timeOverride === "evening") { dh = 18.0; label = "18:00"; }
+      else if (timeOverride === "night") { dh = 22.0; label = "22:00"; }
+
+      let phase = "day";
+      let phaseKo = "낮 ☀️";
+      if (dh >= 4 && dh < 7) { phase = "dawn"; phaseKo = "새벽 🌅"; }
+      else if (dh >= 7 && dh < 17) { phase = "day"; phaseKo = "낮 ☀️"; }
+      else if (dh >= 17 && dh < 19.5) { phase = "evening"; phaseKo = "저녁 🌇"; }
+      else { phase = "night"; phaseKo = "밤 🌙"; }
+
+      return { decimalHour: dh, label, phase, phaseKo, isAuto: timeOverride === "auto" };
+    }
+
+    function applyBodyTheme(phase) {
+      document.body.classList.remove("theme-dawn", "theme-day", "theme-evening", "theme-night");
+      document.body.classList.add(`theme-${phase}`);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1900);
+    }
+
+    function playCuteSound(isParty) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = isParty ? "triangle" : "sine";
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (isParty) {
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.exponentialRampToValueAtTime(784, now + 0.12);
+          osc.frequency.exponentialRampToValueAtTime(1046, now + 0.25);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.36);
+        } else {
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(720, now + 0.09);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now); osc.stop(now + 0.19);
+        }
+      } catch (e) {}
+    }
+
+    function computeProgress() {
+      const today = getLocalTodayKST();
+      const gradDate = parseIsoDate(config.gradDate) || parseIsoDate(defaultConfig().gradDate);
+      const startDate = getStartDate(config.currentGrade, config.calcMode, config.startMonth, config.startDay, today);
+      const totalDays = Math.max(1, diffDays(gradDate, startDate));
+      const elapsedDays = diffDays(today, startDate);
+      const remainingDays = diffDays(gradDate, today);
+
+      if (previewParty) {
+        return { today, startDate, gradDate, totalDays, elapsedDays: totalDays, remainingDays: 0, ratio: 1, percent: 100 };
+      }
+
+      const ratio = Math.max(0, Math.min(1, elapsedDays / totalDays));
+      return { today, startDate, gradDate, totalDays, elapsedDays, remainingDays, ratio, percent: ratio * 100 };
+    }
+
+    function getMilestoneMessage(percent) {
+      if (percent <= 0) return `${config.startMonth}월 ${config.startDay}일 새 출발! 학교생활 화이팅! 🌱`;
+      if (percent < 25) return "아직 시작 단계예요! 즐거운 추억 만들어봐요 ✨";
+      if (percent < 50) return "꽤 많이 왔어요! 곧 절반 돌파! ☀️";
+      if (percent < 75) return "절반을 넘었어요! 졸업이 성큼 가까워졌어요 💨";
+      if (percent < 90) return "거의 다 왔어요! 학사모가 보이기 시작해요 🎓";
+      if (percent < 100) return "라스트 스퍼트!! 졸업이 눈앞에 있어요 🎉";
+      return "졸업 100% 달성! 진심으로 축하합니다! 🌸";
+    }
+
+    function renderUI() {
+      const info = computeProgress();
+      const ti = getActiveTimeInfo();
+      applyBodyTheme(ti.phase);
+
+      document.getElementById("schoolLabel").textContent = `🎓 ${config.schoolName} 졸업 카운트다운`;
+      document.getElementById("gradeBadge").textContent = `${config.currentGrade}학년`;
+      document.getElementById("kstBadge").textContent = `${ti.isAuto ? "KST" : "미리보기"} ${ti.label} · ${ti.phaseKo}`;
+
+      const modeYearBtn = document.getElementById("modeYearBtn");
+      const modeFullBtn = document.getElementById("modeFullBtn");
+      modeYearBtn.textContent = `📅 올해 기준 (${config.startMonth}/${config.startDay} 개학)`;
+      modeYearBtn.classList.toggle("active-year", config.calcMode === "year");
+      modeFullBtn.classList.toggle("active-full", config.calcMode === "full");
+
+      const ddayEl = document.getElementById("ddayLabel");
+      const pillEl = document.getElementById("percentPill");
+      const fillEl = document.getElementById("barFill");
+      const msgEl = document.getElementById("milestoneMsg");
+      const detailEl = document.getElementById("detailText");
+
+      if (previewParty) {
+        ddayEl.textContent = "D-DAY! (미리보기)";
+        ddayEl.style.color = "#FF6B6B";
+        pillEl.textContent = "100.00%";
+        pillEl.style.background = "#FF6B6B";
+        fillEl.style.background = "#FF6B6B";
+        msgEl.textContent = "드디어 졸업식! 그동안 정말 수고 많았어요 🎉";
+        detailEl.textContent = "미리보기 모드입니다. 버튼을 다시 누르면 현재 날짜로 돌아가요.";
+      } else if (info.remainingDays > 0) {
+        ddayEl.textContent = `D-${info.remainingDays}`;
+        ddayEl.style.color = "#FF7F50";
+        const barColor = config.calcMode === "full" ? "#6E9B7B" : "#FFB703";
+        pillEl.textContent = `${info.percent.toFixed(2)}%`;
+        pillEl.style.background = barColor;
+        fillEl.style.background = barColor;
+        msgEl.textContent = getMilestoneMessage(info.percent);
+        const clamped = Math.max(0, Math.min(info.totalDays, info.elapsedDays));
+        detailEl.textContent = `전체 ${info.totalDays}일 중 ${clamped}일 경과 · 졸업까지 ${info.remainingDays}일 남았어요`;
+      } else if (info.remainingDays === 0) {
+        ddayEl.textContent = "D-DAY!";
+        ddayEl.style.color = "#FF6B6B";
+        pillEl.textContent = "100.00%";
+        pillEl.style.background = "#FF6B6B";
+        fillEl.style.background = "#FF6B6B";
+        msgEl.textContent = "오늘이 바로 졸업식! 졸업을 진심으로 축하합니다! 🎓";
+        detailEl.textContent = `총 ${info.totalDays}일의 여정을 완주했어요!`;
+      } else {
+        const passed = Math.abs(info.remainingDays);
+        ddayEl.textContent = `D+${passed}`;
+        ddayEl.style.color = "#4CAF50";
+        pillEl.textContent = "100.00%";
+        pillEl.style.background = "#4CAF50";
+        fillEl.style.background = "#4CAF50";
+        msgEl.textContent = "졸업 완료! 새로운 출발을 응원합니다! 🌸";
+        detailEl.textContent = `졸업일로부터 ${passed}일이 지났어요`;
+      }
+
+      fillEl.style.width = `${(info.ratio * 100).toFixed(2)}%`;
+      document.getElementById("barLabel").textContent = `${info.percent.toFixed(2)}%`;
+
+      const startTag = config.calcMode === "full" ? "입학(0%)" : "개학(0%)";
+      document.getElementById("startDateLabel").textContent = `${startTag}: ${formatDot(info.startDate)}`;
+      document.getElementById("todayLabel").textContent = `오늘: ${formatDot(info.today)}`;
+      document.getElementById("gradDateLabel").textContent = `졸업(100%): ${formatDot(info.gradDate)}`;
+      document.getElementById("tipText").textContent = `공통 개학일(${config.startMonth}월 ${config.startDay}일) 자동 저장 · 학생들을 탭하면 점프하고 말해요!`;
+
+      if (info.percent >= 100 && confetti.length === 0) spawnConfetti(48);
+    }
+
+    function spawnParticles(x, y) {
+      const symbols = ["❤", "★", "♪", "✦", "⚽", "🏀"];
+      const colors = ["#FF6B6B", "#FFB703", "#FF8FA3", "#4CC9F0", "#FF7F50"];
+      for (let i = 0; i < 9; i++) {
+        const angle = -Math.PI + 0.3 + Math.random() * (Math.PI - 0.6);
+        const speed = 2.0 + Math.random() * 2.6;
+        particles.push({
+          x: x + (Math.random() - 0.5) * 36,
+          y: y + (Math.random() - 0.5) * 16,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.3,
+          life: 32 + Math.floor(Math.random() * 18),
+          symbol: symbols[Math.floor(Math.random() * symbols.length)],
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: 12 + Math.floor(Math.random() * 7)
+        });
+      }
+    }
+
+    function spawnConfetti(count) {
+      const palette = ["#FF6B6B", "#FFD166", "#06D6A0", "#4CC9F0", "#C77DFF", "#FF9F1C"];
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: 16 + Math.random() * (W - 32),
+          y: -50 + Math.random() * 70,
+          vx: (Math.random() - 0.5) * 2.8,
+          vy: 1.8 + Math.random() * 2.1,
+          w: 6 + Math.random() * 4,
+          h: 4 + Math.random() * 3,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function triggerReaction(x, y) {
+      const info = computeProgress();
+      jumpVel = -9.2;
+      happyTimer = 46;
+      if (info.percent >= 100) {
+        speechText = PARTY_LINES[Math.floor(Math.random() * PARTY_LINES.length)];
+        spawnConfetti(28);
+        playCuteSound(true);
+      } else {
+        speechText = CHEER_LINES[Math.floor(Math.random() * CHEER_LINES.length)];
+        playCuteSound(false);
+      }
+      speechTimer = 100;
+      spawnParticles(x, y);
+    }
+
+    function oval(cx, cy, rx, ry, fill, stroke, lw = 1.8) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    function drawRoundRect(x, y, w, h, r, fill, stroke, lw = 2) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    // 하늘 + 해/달 궤적 + 별
+    function drawSky(ti) {
+      const grad = ctx.createLinearGradient(0, 0, 0, 155);
+      if (ti.phase === "dawn") {
+        grad.addColorStop(0, "#2C336B");
+        grad.addColorStop(0.55, "#7E6BA8");
+        grad.addColorStop(1, "#F9B89E");
+      } else if (ti.phase === "day") {
+        grad.addColorStop(0, "#7EC8F2");
+        grad.addColorStop(0.65, "#BCE6FF");
+        grad.addColorStop(1, "#EAF7FF");
+      } else if (ti.phase === "evening") {
+        grad.addColorStop(0, "#3D3E75");
+        grad.addColorStop(0.5, "#C96A7A");
+        grad.addColorStop(1, "#FFC27A");
+      } else {
+        grad.addColorStop(0, "#0F1733");
+        grad.addColorStop(0.65, "#1E2C57");
+        grad.addColorStop(1, "#324473");
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, 165);
+
+      // 별 (새벽/밤/저녁)
+      const starAlpha = ti.phase === "night" ? 0.92 : (ti.phase === "dawn" ? 0.48 : (ti.phase === "evening" ? 0.25 : 0));
+      if (starAlpha > 0) {
+        for (const s of stars) {
+          const twinkle = 0.55 + 0.45 * Math.sin(tick * 0.08 + s.phase);
+          ctx.fillStyle = `rgba(255, 250, 220, ${starAlpha * twinkle})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 해(06~18시) / 달(18~06시) 궤적 이동
+      const dh = ti.decimalHour;
+      const isSunTime = dh >= 6 && dh < 18.5;
+      if (isSunTime) {
+        const t = Math.max(0, Math.min(1, (dh - 6) / 12.5));
+        const sx = 46 + t * (W - 92);
+        const sy = 118 - Math.sin(t * Math.PI) * 86;
+        const pulse = Math.sin(tick * 0.08) * 3;
+        const sunColor = (ti.phase === "evening" || ti.phase === "dawn") ? "#FF9F68" : "#FFD54F";
+        const haloColor = (ti.phase === "evening" || ti.phase === "dawn") ? "rgba(255, 140, 90, 0.32)" : "rgba(255, 224, 102, 0.35)";
+        ctx.beginPath(); ctx.arc(sx, sy, 28 + pulse, 0, Math.PI * 2); ctx.fillStyle = haloColor; ctx.fill();
+        ctx.beginPath(); ctx.arc(sx, sy, 18, 0, Math.PI * 2); ctx.fillStyle = sunColor; ctx.fill();
+      } else {
+        const nightT = dh >= 18.5 ? (dh - 18.5) / 11.5 : (dh + 5.5) / 11.5;
+        const t = Math.max(0, Math.min(1, nightT));
+        const mx = 46 + t * (W - 92);
+        const my = 116 - Math.sin(t * Math.PI) * 84;
+        ctx.beginPath(); ctx.arc(mx, my, 25, 0, Math.PI * 2); ctx.fillStyle = "rgba(255, 245, 190, 0.2)"; ctx.fill();
+        ctx.beginPath(); ctx.arc(mx, my, 15, 0, Math.PI * 2); ctx.fillStyle = "#FFF4C2"; ctx.fill();
+        // 초승달 음영
+        const maskColor = ti.phase === "dawn" ? "#4F4987" : "#162044";
+        ctx.beginPath(); ctx.arc(mx + 6, my - 3, 12.5, 0, Math.PI * 2); ctx.fillStyle = maskColor; ctx.fill();
+      }
+
+      // 구름
+      const cloudColor = ti.phase === "night"
+        ? "rgba(110, 128, 175, 0.26)"
+        : (ti.phase === "evening" ? "rgba(255, 200, 180, 0.65)" : (ti.phase === "dawn" ? "rgba(240, 210, 225, 0.58)" : "rgba(255, 255, 255, 0.9)"));
+      ctx.fillStyle = cloudColor;
+      for (const cl of clouds) {
+        const r = 14 * cl.scale;
+        ctx.beginPath();
+        ctx.ellipse(cl.x - r * 0.6, cl.y + r * 0.1, r * 0.8, r * 0.6, 0, 0, Math.PI * 2);
+        ctx.ellipse(cl.x + r * 0.3, cl.y - r * 0.1, r * 0.9, r * 0.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(cl.x + r * 1.1, cl.y + r * 0.15, r * 0.7, r * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 학교 건물
+    function drawSchoolBuilding(ti) {
+      const isLit = (ti.phase === "evening" || ti.phase === "night");
+      // 먼 산/나무 실루엣
+      ctx.fillStyle = ti.phase === "night" ? "#1E3042" : (ti.phase === "evening" ? "#6D5B6E" : "#8CC49B");
+      oval(95, 165, 110, 32, ctx.fillStyle, null);
+      oval(425, 165, 120, 34, ctx.fillStyle, null);
+
+      // 건물 본체 (좌측~중앙)
+      const bx = 68, by = 92, bw = 278, bh = 74;
+      const wall = ti.phase === "night" ? "#6D768E" : (ti.phase === "evening" ? "#F0CFC0" : "#F8EFE2");
+      const roof = ti.phase === "night" ? "#3A445E" : "#C96A58";
+      const line = ti.phase === "night" ? "#2E354A" : "#A68E7A";
+
+      ctx.fillStyle = wall;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(bx, by, bw, bh);
+
+      // 지붕 난간
+      ctx.fillStyle = roof;
+      ctx.fillRect(bx - 4, by - 8, bw + 8, 9);
+
+      // 옥상 시계탑
+      ctx.fillStyle = wall;
+      ctx.fillRect(bx + 112, by - 28, 54, 24);
+      ctx.strokeRect(bx + 112, by - 28, 54, 24);
+      ctx.fillStyle = roof;
+      ctx.fillRect(bx + 108, by - 33, 62, 6);
+      oval(bx + 139, by - 16, 9, 9, "#FFFFFF", "#5A4638", 1.5);
+      // 시계 바늘
+      ctx.strokeStyle = "#3A2C22";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(bx + 139, by - 16); ctx.lineTo(bx + 139, by - 22);
+      ctx.moveTo(bx + 139, by - 16); ctx.lineTo(bx + 144, by - 16);
+      ctx.stroke();
+
+      // 국기/학교 깃대
+      ctx.strokeStyle = "#CBD2E0";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx + 24, by - 8); ctx.lineTo(bx + 24, by - 40); ctx.stroke();
+      const wave = Math.sin(tick * 0.14) * 2;
+      ctx.fillStyle = "#FF6B6B";
+      ctx.beginPath();
+      ctx.moveTo(bx + 24, by - 39);
+      ctx.lineTo(bx + 42, by - 36 + wave);
+      ctx.lineTo(bx + 24, by - 29);
+      ctx.closePath();
+      ctx.fill();
+
+      // 창문 (저녁/밤에는 따뜻한 노란 불빛!)
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 8; col++) {
+          if (row === 1 && (col === 3 || col === 4)) continue; // 중앙 현관 자리
+          const wx = bx + 12 + col * 32;
+          const wy = by + 11 + row * 26;
+          const litOn = isLit && ((col + row) % 3 !== 0 || ti.phase === "evening");
+          ctx.fillStyle = litOn ? "#FFE28A" : (ti.phase === "night" ? "#3B4A6B" : "#9FD1EE");
+          ctx.fillRect(wx, wy, 22, 16);
+          ctx.strokeStyle = line;
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(wx, wy, 22, 16);
+        }
+      }
+
+      // 현관 출입구 + 학교 간판
+      ctx.fillStyle = ti.phase === "night" ? "#4F5A73" : "#EAD9C5";
+      ctx.fillRect(bx + 109, by + 35, 60, 39);
+      ctx.fillStyle = isLit ? "#FFE599" : "#6D93B0";
+      ctx.fillRect(bx + 123, by + 48, 32, 26);
+      ctx.fillStyle = "#5A4638";
+      ctx.fillRect(bx + 106, by + 30, 66, 13);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 8px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const shortSchool = (config.schoolName || "고등학교").slice(0, 7);
+      ctx.fillText(shortSchool, bx + 139, by + 36.5);
+
+      // 가로수 (좌/우)
+      const treeLeaf = ti.phase === "night" ? "#26473F" : (ti.phase === "evening" ? "#4F7356" : "#5DAE6E");
+      for (const tx of [34, 376, 492]) {
+        ctx.fillStyle = "#6E4F3A";
+        ctx.fillRect(tx - 3, 146, 6, 22);
+        oval(tx, 138, 16, 14, treeLeaf, null);
+      }
+    }
+
+    // 이징 함수 (부드럽고 차분한 움직임)
+    function easeInOutQuad(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    // 운동장(축구) + 농구장(농구) 배경 (차분하고 디테일한 연출)
+    function drawCampusFields(ti) {
+      const isNight = ti.phase === "night";
+
+      // 1) 운동장 잔디 (은은한 스트라이프 패턴)
+      const grassBase = isNight ? "#284635" : (ti.phase === "evening" ? "#68995E" : "#7AC267");
+      const grassStripe = isNight ? "#2E503D" : (ti.phase === "evening" ? "#71A367" : "#84CC71");
+      ctx.fillStyle = grassBase;
+      ctx.fillRect(0, 166, 342, 74);
+      ctx.fillStyle = grassStripe;
+      for (let gx = 0; gx < 342; gx += 42) {
+        ctx.fillRect(gx, 166, 21, 74);
+      }
+
+      // 축구장 라인
+      ctx.strokeStyle = isNight ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.72)";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(20, 174, 300, 58);
+      ctx.beginPath(); ctx.moveTo(170, 174); ctx.lineTo(170, 232); ctx.stroke();
+      ctx.beginPath(); ctx.arc(170, 203, 14, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeRect(20, 189, 26, 28);
+      ctx.strokeRect(294, 189, 26, 28);
+
+      // 축구 골대 + 그물 디테일 (좌/우)
+      function drawSoccerGoal(gx, gw, isLeft) {
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.fillRect(gx, 187, gw, 30);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 0.7;
+        for (let nx = gx + 3; nx < gx + gw; nx += 3) {
+          ctx.beginPath(); ctx.moveTo(nx, 187); ctx.lineTo(nx, 217); ctx.stroke();
+        }
+        for (let ny = 192; ny < 217; ny += 5) {
+          ctx.beginPath(); ctx.moveTo(gx, ny); ctx.lineTo(gx + gw, ny); ctx.stroke();
+        }
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(gx, 187, gw, 30);
+      }
+      drawSoccerGoal(9, 11, true);
+      drawSoccerGoal(320, 11, false);
+
+      // 차분한 축구 패스 사이클 (약 9초 / 270프레임)
+      const sCycle = (tick % 270) / 270;
+      const leftX = 112;
+      const rightX = 228;
+      let sBallX = leftX + 14;
+      let sBallLift = 0;
+      let leftKick = 0;
+      let rightKick = 0;
+
+      if (sCycle < 0.16) {
+        // 왼쪽 학생이 공 잡고 준비
+        sBallX = leftX + 13;
+      } else if (sCycle < 0.44) {
+        // 오른쪽으로 부드럽게 패스
+        const t = (sCycle - 0.16) / 0.28;
+        sBallX = (leftX + 13) + easeInOutQuad(t) * ((rightX - 13) - (leftX + 13));
+        sBallLift = Math.sin(t * Math.PI) * 5;
+        if (t < 0.35) leftKick = Math.sin((t / 0.35) * Math.PI);
+      } else if (sCycle < 0.64) {
+        // 오른쪽 학생이 받아서 잠깐 멈춤
+        sBallX = rightX - 13;
+      } else if (sCycle < 0.92) {
+        // 왼쪽으로 부드럽게 리턴 패스
+        const t = (sCycle - 0.64) / 0.28;
+        sBallX = (rightX - 13) - easeInOutQuad(t) * ((rightX - 13) - (leftX + 13));
+        sBallLift = Math.sin(t * Math.PI) * 5;
+        if (t < 0.35) rightKick = Math.sin((t / 0.35) * Math.PI);
+      } else {
+        sBallX = leftX + 13;
+      }
+
+      // 골키퍼 (조용히 좌우로 가볍게 흔들림)
+      drawDetailedPlayer({
+        x: 34, y: 204, jersey: "#22C55E", shorts: "#14532D", hair: "#2B221F",
+        facing: 1, num: "1", pose: "keeper", breath: Math.sin(tick * 0.06) * 0.9
+      });
+      // 패스하는 남학생 2명
+      drawDetailedPlayer({
+        x: leftX, y: 206, jersey: "#3B82F6", shorts: "#1E3A8A", hair: "#2C221E",
+        facing: 1, num: "7", pose: "soccer", kick: leftKick, breath: Math.sin(tick * 0.07) * 0.8
+      });
+      drawDetailedPlayer({
+        x: rightX, y: 206, jersey: "#EF4444", shorts: "#7F1D1D", hair: "#3B2820",
+        facing: -1, num: "10", pose: "soccer", kick: rightKick, breath: Math.sin(tick * 0.07 + 1.4) * 0.8
+      });
+
+      // 축구공 (그림자 + 오각형 패턴)
+      const sBallY = 214 - sBallLift;
+      oval(sBallX, 215.5, 4.2, 1.5, "rgba(0,0,0,0.22)", null);
+      oval(sBallX, sBallY, 3.8, 3.8, "#FFFFFF", "#2A2A2A", 1);
+      ctx.fillStyle = "#2A2A2A";
+      ctx.beginPath(); ctx.arc(sBallX, sBallY, 1.3, 0, Math.PI * 2); ctx.fill();
+
+      // 2) 농구장 (우측: 342~520)
+      ctx.fillStyle = isNight ? "#5B4039" : "#D48060";
+      ctx.fillRect(342, 166, 178, 74);
+      ctx.fillStyle = isNight ? "#2B405E" : "#4A7FB5";
+      ctx.fillRect(352, 174, 158, 58);
+
+      // 농구장 라인 + 페인트존
+      ctx.strokeStyle = isNight ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.8)";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(352, 174, 158, 58);
+      ctx.fillStyle = isNight ? "rgba(255, 130, 80, 0.25)" : "rgba(255, 130, 80, 0.35)";
+      ctx.fillRect(468, 190, 42, 26);
+      ctx.strokeRect(468, 190, 42, 26);
+      ctx.beginPath();
+      ctx.arc(478, 203, 25, Math.PI * 0.52, Math.PI * 1.48);
+      ctx.stroke();
+
+      // 농구 골대 + 백보드 + 그물망
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(506, 210); ctx.lineTo(506, 150); ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(496, 146, 12, 18);
+      ctx.strokeStyle = "#E11D48";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(496, 146, 12, 18);
+      ctx.strokeRect(499, 154, 6, 6);
+
+      // 농구 사이클 계산 (차분한 약 8초 / 240프레임)
+      const bCycle = (tick % 240) / 240;
+      const shooterX = 414;
+      const defenderX = 452;
+      let bbX = shooterX + 10;
+      let bbY = 209;
+      let shootArm = 0;
+      let defendJump = 0;
+      let netSwish = 0;
+
+      if (bCycle < 0.34) {
+        // 여유롭게 천천히 2번 드리블
+        const dPhase = (bCycle / 0.34) * 2;
+        const bounce = Math.abs(Math.sin(dPhase * Math.PI));
+        bbX = shooterX + 10;
+        bbY = 211 - bounce * 11;
+      } else if (bCycle < 0.44) {
+        // 슛 준비 자세
+        bbX = shooterX + 7;
+        bbY = 194;
+        shootArm = 0.65;
+      } else if (bCycle < 0.72) {
+        // 높은 포물선으로 부드럽게 슛!
+        const t = (bCycle - 0.44) / 0.28;
+        bbX = (shooterX + 7) + t * (491 - (shooterX + 7));
+        bbY = 192 - Math.sin(t * Math.PI) * 56 + t * (163 - 192);
+        shootArm = Math.max(0, 1 - t * 1.4);
+        if (t > 0.2 && t < 0.7) defendJump = Math.sin(((t - 0.2) / 0.5) * Math.PI) * 4;
+      } else if (bCycle < 0.84) {
+        // 림 통과 후 그물 출렁 + 바닥으로 안착
+        const t = (bCycle - 0.72) / 0.12;
+        bbX = 491;
+        bbY = 163 + easeInOutQuad(t) * 48;
+        netSwish = Math.sin(t * Math.PI) * 2.5;
+      } else {
+        // 공이 바닥에 살짝 멈춤
+        bbX = 491 - ((bCycle - 0.84) / 0.16) * 8;
+        bbY = 211;
+      }
+
+      // 농구 림 + 그물
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(486, 162); ctx.lineTo(488 + netSwish, 171);
+      ctx.moveTo(491, 162); ctx.lineTo(491 + netSwish * 0.6, 172);
+      ctx.moveTo(496, 162); ctx.lineTo(494 + netSwish * 0.3, 171);
+      ctx.moveTo(487 + netSwish * 0.5, 167); ctx.lineTo(495 + netSwish * 0.5, 167);
+      ctx.stroke();
+      ctx.strokeStyle = "#FF6B35";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(485, 162); ctx.lineTo(497, 162); ctx.stroke();
+
+      // 농구하는 학생 2명 (디테일 버전)
+      drawDetailedPlayer({
+        x: shooterX, y: 205, jersey: "#F59E0B", shorts: "#78350F", hair: "#2C221E",
+        facing: 1, num: "23", pose: "shoot", shootArm, breath: Math.sin(tick * 0.065) * 0.8
+      });
+      drawDetailedPlayer({
+        x: defenderX, y: 205 - defendJump, jersey: "#10B981", shorts: "#064E3B", hair: "#3D2B24",
+        facing: -1, num: "11", pose: "defend", defendJump, breath: Math.sin(tick * 0.065 + 1.2) * 0.8
+      });
+
+      // 농구공 (그림자 + 줄무늬)
+      const bbShadowAlpha = Math.max(0.08, 0.25 - (211 - bbY) / 220);
+      oval(bbX, 214.5, 4.2, 1.4, `rgba(0,0,0,${bbShadowAlpha})`, null);
+      oval(bbX, bbY, 4, 4, "#F97316", "#7C2D12", 1);
+      ctx.strokeStyle = "#7C2D12";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(bbX - 3.6, bbY); ctx.lineTo(bbX + 3.6, bbY);
+      ctx.stroke();
+
+      // 야간/저녁 코트 가로등 불빛
+      if (isNight || ti.phase === "evening") {
+        const gAlpha = isNight ? 0.2 : 0.1;
+        for (const lx of [170, 440]) {
+          const lg = ctx.createRadialGradient(lx, 175, 10, lx, 195, 120);
+          lg.addColorStop(0, `rgba(255, 240, 180, ${gAlpha})`);
+          lg.addColorStop(1, "rgba(255, 240, 180, 0)");
+          ctx.fillStyle = lg;
+          ctx.fillRect(lx - 120, 100, 240, 145);
+        }
+      }
+    }
+
+    // 디테일한 배경 학생 캐릭터 (유니폼/머리/팔/신발/등번호)
+    function drawDetailedPlayer({ x, y, jersey, shorts, hair, facing = 1, num = "", pose = "soccer", kick = 0, shootArm = 0, defendJump = 0, breath = 0 }) {
+      const skin = "#FCD9B6";
+      const line = "#3B2B20";
+      const by = y + breath;
+
+      // 바닥 그림자
+      oval(x, y + 11.5, 7, 2.2, "rgba(0,0,0,0.2)", null);
+
+      // 다리 + 운동화
+      ctx.lineCap = "round";
+      const frontLegExt = pose === "soccer" ? kick * 6.5 * facing : 0;
+      const backLegX = x - 2.3 * facing;
+      const frontLegX = x + 2.3 * facing;
+
+      // 뒷다리
+      ctx.strokeStyle = skin;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(backLegX, by + 2.5); ctx.lineTo(backLegX - facing * 1, by + 9.5); ctx.stroke();
+      oval(backLegX - facing * 1, by + 10.5, 2.6, 1.5, "#FFFFFF", line, 0.8);
+
+      // 앞다리 (킥 모션 반영)
+      ctx.beginPath(); ctx.moveTo(frontLegX, by + 2.5); ctx.lineTo(frontLegX + frontLegExt, by + 9.5 - kick * 2); ctx.stroke();
+      oval(frontLegX + frontLegExt, by + 10.5 - kick * 2, 2.6, 1.5, "#FFFFFF", line, 0.8);
+
+      // 반바지
+      ctx.fillStyle = shorts;
+      ctx.fillRect(x - 4.8, by + 0.5, 9.6, 4.2);
+
+      // 상의 유니폼 + 흰색 포인트 라인
+      drawRoundRect(x - 5.2, by - 9, 10.4, 10.2, 2.4, jersey, line, 1);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.fillRect(x - 5, by - 6.8, 10, 1.2);
+      if (num) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 5.5px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(num, x, by - 2.5);
+      }
+
+      // 팔 포즈
+      ctx.strokeStyle = skin;
+      ctx.lineWidth = 2.3;
+      if (pose === "shoot") {
+        // 슛 올리는 팔
+        ctx.beginPath();
+        ctx.moveTo(x + 4 * facing, by - 7.5);
+        ctx.lineTo(x + (7 - shootArm * 2) * facing, by - 6 - shootArm * 10);
+        ctx.stroke();
+      } else if (pose === "defend" || pose === "keeper") {
+        const up = pose === "defend" ? 6 + defendJump * 0.4 : 4;
+        ctx.beginPath();
+        ctx.moveTo(x - 4.5, by - 7.5); ctx.lineTo(x - 7.5, by - 7.5 - up);
+        ctx.moveTo(x + 4.5, by - 7.5); ctx.lineTo(x + 7.5, by - 7.5 - up);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(x - 4.8, by - 7.5); ctx.lineTo(x - 6.5, by - 1.5);
+        ctx.moveTo(x + 4.8, by - 7.5); ctx.lineTo(x + 6.8, by - 2.2 - kick * 2);
+        ctx.stroke();
+      }
+
+      // 머리 + 머리카락 + 눈
+      oval(x, by - 13.8, 4.8, 4.6, skin, line, 1);
+      ctx.beginPath();
+      ctx.arc(x, by - 14.4, 5, Math.PI, Math.PI * 2);
+      ctx.fillStyle = hair;
+      ctx.fill();
+      ctx.fillStyle = "#2D1F18";
+      ctx.beginPath();
+      ctx.arc(x + facing * 1.8, by - 13.5, 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 앞쪽 산책길 & 0%~100% 표지판
+    function drawForegroundPath(ti, ratio) {
+      const isNight = ti.phase === "night";
+      ctx.fillStyle = isNight ? "#394257" : "#F3DEC0";
+      ctx.fillRect(0, 240, W, 70);
+      ctx.fillStyle = isNight ? "#4D5873" : "#E4C8A1";
+      ctx.fillRect(0, 240, W, 3);
+      ctx.fillRect(0, 286, W, 3);
+      ctx.fillStyle = isNight ? "#2A3245" : "#C9E0AE";
+      ctx.fillRect(0, 289, W, 21);
+
+      // 0% 출발 표지판 (왼쪽 출발)
+      ctx.fillStyle = "#8D6E63";
+      ctx.fillRect(36, 224, 5, 36);
+      drawRoundRect(14, 198, 49, 28, 6, "#FFFFFF", "#8D6E63", 2);
+      ctx.fillStyle = "#FF7F50";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("0%", 38.5, 207);
+      ctx.fillStyle = "#7E6655";
+      ctx.font = "bold 9px sans-serif";
+      ctx.fillText(`${config.startMonth}/${config.startDay}`, 38.5, 219);
+
+      // 100% 졸업 아치 (오른쪽 골인)
+      ctx.fillStyle = "#8D6E63";
+      ctx.fillRect(462, 202, 6, 58);
+      ctx.fillRect(496, 202, 6, 58);
+      ctx.beginPath();
+      ctx.arc(482, 203, 19, Math.PI, 0);
+      ctx.strokeStyle = "#FFB703";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.font = "17px sans-serif";
+      ctx.fillText("🎓", 482, 193);
+      ctx.fillStyle = "#E65100";
+      ctx.font = "bold 10px sans-serif";
+      ctx.fillText("100%", 482, 216);
+
+      // 지나온 진행 점선 (왼쪽 → 오른쪽)
+      const targetX = 76 + ratio * 372;
+      ctx.strokeStyle = config.calcMode === "full" ? "#6E9B7B" : "#FFB703";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(54, 274);
+      ctx.lineTo(Math.max(54, targetX - 24), 274);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 남학생 & 여학생 캐릭터
+    function drawStudent(cx, cy, isGirl, hasCap, strideSign) {
+      const stride = Math.sin(tick * 0.22) * 5 * strideSign;
+      const arm = Math.sin(tick * 0.22 + Math.PI) * 5 * strideSign;
+      const skin = "#FFE0C4";
+      const line = "#4A3525";
+      const blazer = isGirl ? "#3B4A73" : "#2E3B5C";
+      const shirt = "#FFFFFF";
+      const hair = isGirl ? "#3D2B24" : "#2B221F";
+      const tieColor = isGirl ? "#FF6B81" : "#E05A47";
+
+      // 그림자
+      const shScale = Math.max(0.6, 1 - Math.abs(jumpOffset) / 65);
+      oval(cx, 279, 16 * shScale, 4.5, "rgba(0,0,0,0.18)", null);
+
+      // 다리
+      ctx.strokeStyle = isGirl ? skin : "#334155";
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cx - 5, cy + 4); ctx.lineTo(cx - 5 - stride, cy + 20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 5, cy + 4); ctx.lineTo(cx + 5 + stride, cy + 20); ctx.stroke();
+      // 양말 & 신발
+      oval(cx - 5 - stride, cy + 21, 4.5, 3, "#FFFFFF", line, 1.2);
+      oval(cx + 5 + stride, cy + 21, 4.5, 3, "#FFFFFF", line, 1.2);
+
+      // 팔
+      ctx.strokeStyle = blazer;
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(cx - 10, cy - 12); ctx.lineTo(cx - 14 - arm * 0.5, cy + 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 10, cy - 12); ctx.lineTo(cx + 14 + arm * 0.5, cy + 2); ctx.stroke();
+      oval(cx - 14 - arm * 0.5, cy + 2, 3, 3, skin, null);
+      oval(cx + 14 + arm * 0.5, cy + 2, 3, 3, skin, null);
+
+      // 몸통 (교복 재킷 + 치마/바지)
+      drawRoundRect(cx - 12, cy - 16, 24, 21, 6, blazer, line, 1.6);
+      if (isGirl) {
+        // 체크 주름치마
+        ctx.beginPath();
+        ctx.moveTo(cx - 11, cy + 2);
+        ctx.lineTo(cx + 11, cy + 2);
+        ctx.lineTo(cx + 15, cy + 12);
+        ctx.lineTo(cx - 15, cy + 12);
+        ctx.closePath();
+        ctx.fillStyle = "#5B6FA3";
+        ctx.fill();
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(cx - 11, cy + 2, 22, 8);
+      }
+
+      // 셔츠 V넥 & 리본/넥타이
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, cy - 16);
+      ctx.lineTo(cx + 5, cy - 16);
+      ctx.lineTo(cx, cy - 7);
+      ctx.closePath();
+      ctx.fillStyle = shirt;
+      ctx.fill();
+      if (isGirl) {
+        oval(cx - 3, cy - 12, 3, 2, tieColor, null);
+        oval(cx + 3, cy - 12, 3, 2, tieColor, null);
+      } else {
+        ctx.fillStyle = tieColor;
+        ctx.beginPath();
+        ctx.moveTo(cx - 2, cy - 14);
+        ctx.lineTo(cx + 2, cy - 14);
+        ctx.lineTo(cx + 3, cy - 5);
+        ctx.lineTo(cx, cy - 2);
+        ctx.lineTo(cx - 3, cy - 5);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 머리
+      const hy = cy - 31;
+      if (isGirl) {
+        // 긴 뒷머리
+        oval(cx, hy + 4, 17, 17, hair, null);
+      }
+      oval(cx, hy, 15, 14, skin, line, 1.6);
+
+      // 앞머리
+      ctx.beginPath();
+      ctx.arc(cx, hy - 2, 15.2, Math.PI, Math.PI * 2);
+      ctx.fillStyle = hair;
+      ctx.fill();
+      // 옆머리
+      if (isGirl) {
+        oval(cx - 13, hy + 2, 4, 8, hair, null);
+        oval(cx + 13, hy + 2, 4, 8, hair, null);
+      }
+
+      // 볼터치
+      oval(cx - 8, hy + 4, 3.2, 2, "#FFA8B3", null);
+      oval(cx + 8, hy + 4, 3.2, 2, "#FFA8B3", null);
+
+      // 눈
+      if (happyTimer > 0) {
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx - 5, hy + 1, 3.2, Math.PI, 0); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + 5, hy + 1, 3.2, Math.PI, 0); ctx.stroke();
+      } else if (isBlinking) {
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, hy + 1); ctx.lineTo(cx - 2, hy + 1);
+        ctx.moveTo(cx + 2, hy + 1); ctx.lineTo(cx + 8, hy + 1);
+        ctx.stroke();
+      } else {
+        oval(cx - 5, hy + 0.5, 2.3, 2.6, "#2D1F18", null);
+        oval(cx + 5, hy + 0.5, 2.3, 2.6, "#2D1F18", null);
+        oval(cx - 5.6, hy - 0.5, 0.9, 0.9, "#FFFFFF", null);
+        oval(cx + 4.4, hy - 0.5, 0.9, 0.9, "#FFFFFF", null);
+      }
+
+      // 미소
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, hy + 4.5, 3.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // 80% 이상 학사모 착용!
+      if (hasCap) {
+        ctx.beginPath();
+        ctx.moveTo(cx - 17, hy - 12);
+        ctx.lineTo(cx, hy - 20);
+        ctx.lineTo(cx + 17, hy - 12);
+        ctx.lineTo(cx, hy - 6);
+        ctx.closePath();
+        ctx.fillStyle = "#1E293B";
+        ctx.fill();
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        const swing = Math.sin(tick * 0.18) * 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, hy - 13);
+        ctx.lineTo(cx + 13, hy - 9);
+        ctx.lineTo(cx + 14 + swing, hy - 1);
+        ctx.strokeStyle = "#FFD166";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        oval(cx + 14 + swing, hy, 2.2, 2, "#FFB703", null);
+      }
+    }
+
+    function animate() {
+      tick++;
+
+      if (jumpOffset < 0 || jumpVel < 0) {
+        jumpOffset += jumpVel;
+        jumpVel += 0.88;
+        if (jumpOffset >= 0) { jumpOffset = 0; jumpVel = 0; }
+      }
+
+      blinkTimer--;
+      if (blinkTimer <= 0) {
+        isBlinking = true;
+        if (blinkTimer <= -6) {
+          isBlinking = false;
+          blinkTimer = 55 + Math.floor(Math.random() * 55);
+        }
+      }
+
+      if (happyTimer > 0) happyTimer--;
+      if (speechTimer > 0) {
+        speechTimer--;
+        if (speechTimer === 0) speechText = "";
+      }
+
+      for (const cl of clouds) {
+        cl.x += cl.speed;
+        if (cl.x > W + 50) cl.x = -50;
+      }
+
+      particles = particles.filter(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life--;
+        return p.life > 0;
+      });
+
+      const info = computeProgress();
+      const ti = getActiveTimeInfo();
+
+      if (info.percent >= 100 && tick % 28 === 0 && confetti.length < 75) {
+        spawnConfetti(10);
+      }
+      confetti = confetti.filter(cf => {
+        cf.x += cf.vx + Math.sin(tick * 0.1 + cf.phase) * 0.8;
+        cf.y += cf.vy;
+        return cf.y < H + 12;
+      });
+
+      // 주기적으로 KST 배지 갱신
+      if (tick % 180 === 0) {
+        document.getElementById("kstBadge").textContent = `${ti.isAuto ? "KST" : "미리보기"} ${ti.label} · ${ti.phaseKo}`;
+        applyBodyTheme(ti.phase);
+      }
+
+      // Draw Scene
+      ctx.clearRect(0, 0, W, H);
+      drawSky(ti);
+      drawSchoolBuilding(ti);
+      drawCampusFields(ti);
+      drawForegroundPath(ti, info.ratio);
+
+      // Main Boy & Girl Students walking along path (왼쪽 0% → 오른쪽 100%)
+      const centerX = 82 + info.ratio * 356;
+      const bob = Math.abs(Math.sin(tick * 0.11)) * 3.5;
+      const baseY = 256 - bob + jumpOffset;
+      const hasCap = info.percent >= 80;
+
+      drawStudent(centerX - 18, baseY, false, hasCap, 1);
+      drawStudent(centerX + 18, baseY, true, hasCap, -1);
+
+      // 말풍선
+      if (speechText) {
+        ctx.font = "bold 12px sans-serif";
+        const tw = Math.max(134, ctx.measureText(speechText).width + 26);
+        const bx = Math.max(tw / 2 + 10, Math.min(W - tw / 2 - 10, centerX));
+        const by = baseY - 72;
+        drawRoundRect(bx - tw / 2, by - 17, tw, 32, 12, "#FFFFFF", "#FF7F50", 2);
+        ctx.beginPath();
+        ctx.moveTo(centerX - 6, by + 14);
+        ctx.lineTo(centerX + 6, by + 14);
+        ctx.lineTo(centerX, by + 24);
+        ctx.closePath();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.strokeStyle = "#FF7F50";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(centerX - 6, by + 11, 12, 5);
+        ctx.fillStyle = "#4A3525";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(speechText, bx, by - 1);
+      }
+
+      // 클릭 파티클
+      for (const p of particles) {
+        ctx.fillStyle = p.color;
+        ctx.font = `${p.size}px sans-serif`;
+        ctx.fillText(p.symbol, p.x, p.y);
+      }
+
+      // 졸업 색종이 폭죽
+      for (const cf of confetti) {
+        ctx.fillStyle = cf.color;
+        ctx.fillRect(cf.x, cf.y, cf.w, cf.h);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // Events
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * W;
+      const y = ((e.clientY - rect.top) / rect.height) * H;
+      triggerReaction(x, y);
+    });
+
+    document.getElementById("cheerBtn").addEventListener("click", () => {
+      const info = computeProgress();
+      triggerReaction(82 + info.ratio * 356, 210);
+    });
+
+    document.getElementById("partyBtn").addEventListener("click", (e) => {
+      previewParty = !previewParty;
+      const btn = e.currentTarget;
+      if (previewParty) {
+        btn.textContent = "↩ 현재 날짜로";
+        btn.classList.add("active");
+        speechText = PARTY_LINES[Math.floor(Math.random() * PARTY_LINES.length)];
+        speechTimer = 120;
+        jumpVel = -10.2;
+        happyTimer = 70;
+        spawnConfetti(58);
+        playCuteSound(true);
+      } else {
+        btn.textContent = "🎉 졸업 미리보기";
+        btn.classList.remove("active");
+        confetti = [];
+        speechText = "";
+        speechTimer = 0;
+      }
+      renderUI();
+    });
+
+    document.getElementById("timePills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tpill");
+      if (!btn) return;
+      timeOverride = btn.dataset.time;
+      document.querySelectorAll(".tpill").forEach(b => b.classList.toggle("active", b === btn));
+      renderUI();
+    });
+
+    document.getElementById("modeYearBtn").addEventListener("click", () => {
+      if (config.calcMode !== "year") {
+        config.calcMode = "year";
+        saveConfig(config);
+        renderUI();
+      }
+    });
+    document.getElementById("modeFullBtn").addEventListener("click", () => {
+      if (config.calcMode !== "full") {
+        config.calcMode = "full";
+        saveConfig(config);
+        renderUI();
+      }
+    });
+
+    document.getElementById("soundBtn").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? "🔊 효과음 켜짐" : "🔇 효과음 꺼짐";
+      if (soundEnabled) playCuteSound(false);
+    });
+
+    // Settings Modal
+    const settingsModal = document.getElementById("settingsModal");
+    const schoolInput = document.getElementById("schoolInput");
+    const startMonthSelect = document.getElementById("startMonthSelect");
+    const startDaySelect = document.getElementById("startDaySelect");
+    const gradDateInput = document.getElementById("gradDateInput");
+    const modalError = document.getElementById("modalError");
+    let tempGrade = config.currentGrade;
+
+    for (let m = 1; m <= 12; m++) {
+      const opt = document.createElement("option");
+      opt.value = String(m); opt.textContent = `${m}월`;
+      startMonthSelect.appendChild(opt);
+    }
+    for (let d = 1; d <= 31; d++) {
+      const opt = document.createElement("option");
+      opt.value = String(d); opt.textContent = `${d}일`;
+      startDaySelect.appendChild(opt);
+    }
+
+    function syncGradePills() {
+      document.querySelectorAll(".grade-pill").forEach(btn => {
+        btn.classList.toggle("selected", Number(btn.dataset.grade) === tempGrade);
+      });
+    }
+
+    document.getElementById("gradePills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".grade-pill");
+      if (!btn) return;
+      tempGrade = Number(btn.dataset.grade);
+      syncGradePills();
+      const sm = Number(startMonthSelect.value);
+      const sd = Number(startDaySelect.value);
+      const sy = getCurrentSchoolYear(getLocalTodayKST(), sm, sd);
+      const targetYear = sy + 1 + Math.max(0, 3 - tempGrade);
+      const cur = parseIsoDate(gradDateInput.value);
+      const mm = cur ? String(cur.getMonth() + 1).padStart(2, "0") : "02";
+      const dd = cur ? String(cur.getDate()).padStart(2, "0") : "05";
+      gradDateInput.value = `${targetYear}-${mm}-${dd}`;
+    });
+
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      tempGrade = config.currentGrade;
+      schoolInput.value = config.schoolName;
+      startMonthSelect.value = String(config.startMonth);
+      startDaySelect.value = String(config.startDay);
+      gradDateInput.value = config.gradDate;
+      modalError.textContent = "";
+      syncGradePills();
+      settingsModal.classList.add("open");
+    });
+
+    document.getElementById("cancelSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
+    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      const newSm = Number(startMonthSelect.value);
+      const newSd = Number(startDaySelect.value);
+      const checkOpen = new Date(2026, newSm - 1, newSd);
+      if (checkOpen.getMonth() !== newSm - 1 || checkOpen.getDate() !== newSd) {
+        modalError.textContent = "올바른 개학일을 선택해주세요.";
+        return;
+      }
+      const newGrad = parseIsoDate(gradDateInput.value);
+      if (!newGrad) {
+        modalError.textContent = "올바른 졸업식 날짜를 선택해주세요.";
+        return;
+      }
+      const newStart = getStartDate(tempGrade, config.calcMode, newSm, newSd, getLocalTodayKST());
+      if (newGrad <= newStart) {
+        modalError.textContent = `졸업식은 시작일(${formatIso(newStart)}) 이후여야 합니다.`;
+        return;
+      }
+
+      config = {
+        schoolName: schoolInput.value.trim() || "우리 고등학교",
+        currentGrade: tempGrade,
+        startMonth: newSm,
+        startDay: newSd,
+        gradDate: formatIso(newGrad),
+        calcMode: config.calcMode
+      };
+      previewParty = false;
+      document.getElementById("partyBtn").textContent = "🎉 졸업 미리보기";
+      document.getElementById("partyBtn").classList.remove("active");
+      confetti = [];
+      saveConfig(config);
+      renderUI();
+      settingsModal.classList.remove("open");
+      speechText = `${tempGrade}학년 설정 저장 완료!`;
+      speechTimer = 90;
+      jumpVel = -8;
+      showToast("설정이 저장되었어요!");
+    });
+
+    // Guide Modal
+    const guideModal = document.getElementById("guideModal");
+    document.getElementById("guideBtn").addEventListener("click", () => guideModal.classList.add("open"));
+    document.getElementById("closeGuideBtn").addEventListener("click", () => guideModal.classList.remove("open"));
+    guideModal.addEventListener("click", (e) => { if (e.target === guideModal) guideModal.classList.remove("open"); });
+
+    renderUI();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
